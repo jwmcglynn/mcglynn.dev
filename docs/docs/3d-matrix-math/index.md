@@ -1,22 +1,18 @@
 ---
 title: Matrix math for 3d graphics
-sidebar_index: 2
+sidebar_position: 2
 ---
 
-I decided to write this my matrix math series because matrix math is something I always struggle with.  I encounter it intermittently, and each time I have to re-learn it because there are so many variations and nuances that my mind easily forgets.  My goal of this series is to catalog concepts so that I may quickly look them up in the future, and hopefully help other people in the process.  Improvements, feedback, and corrections are welcome!
-
-First, to set the stage, I'll be focusing on 3D affine transformation matrices, which take the form of a 4x4 matrix:
+This document focuses on 3D affine transformation matrices, which take the form of a 4x4 matrix:
 
 $$
-\begin{bmatrix}
+\begin{Bmatrix}
 c_{00} & c_{01} & c_{02} & c_{02} \\
 c_{10} & c_{11} & c_{12} & c_{12} \\
 c_{20} & c_{21} & c_{22} & c_{22} \\
 c_{30} & c_{31} & c_{32} & c_{32}
-\end{bmatrix}
+\end{Bmatrix}
 $$
-
-<!-- more -->
 
 $$\large{C}_{\normalsize{\text{row}\enspace\text{column}}}$$ is the element at the given row and column index (0-based).
 
@@ -128,7 +124,7 @@ $$
 
 C-based languages access arrays in row-major order:
 
-``` cpp
+```cpp
 const float M[4][4] = {
     {  0,  1,  2,  3 },
     {  4,  5,  6,  7 },
@@ -161,7 +157,9 @@ EXPECT_EQ(M[1][0], getValue(1, 0));
 
 For left-handed vs. right-handed, a picture is worth a thousand words.  For a given coordinate system, orient the thumb along the positive X-axis, the index finger along the positive Y-axis, and the middle finger along the positive Z-axis.  If it's possible to do this with the right hand, the coordinate system is right-handed, and vise-versa.
 
-![Left vs. Right Handed Coordinates Diagram](3D_Cartesian_Coodinate_Handedness.jpg) *Image credit: [Primalshell](https://commons.wikimedia.org/wiki/File:3D_Cartesian_Coodinate_Handedness.jpg)*
+![Left vs. Right Handed Coordinates Diagram](3D_Cartesian_Coodinate_Handedness.jpg)
+
+*Image credit: [Primalshell](https://commons.wikimedia.org/wiki/File:3D_Cartesian_Coodinate_Handedness.jpg)*
 
 Left-handed or right-handed coordinate systems determine how the axes relate to each other, specifically for the Z-axis compared to X and Y. There are multiple orientations that are valid for each rule, and sometimes it's difficult to orient the hand to align, but the rule still holds true for each orientation.
 
@@ -186,9 +184,10 @@ Handedness also changes rotations around an axis.  For an observer looking at th
 |   Right-Handed    | Left-Handed |
 |-------------------|-------------|
 | Counter-clockwise |  Clockwise  |
-{: .alt}
 
-![Handedness and rotations diagram](fkhfmiif1pzumcxr.png) *Image credit: [mufnull](https://stackoverflow.com/a/31213198)*
+![Handedness and rotations diagram](fkhfmiif1pzumcxr.png)
+
+*Image credit: [mufnull](https://stackoverflow.com/a/31213198)*
 
 This means that for the standard 2D coordinate system is actually right-handed, with a virtual Z-axis extended out from the paper.
 
