@@ -85,7 +85,7 @@ const config = {
           },
           {
             to: '/', label: 'Blog', position: 'left',
-            activeBaseRegex: '(\d{4}-.*)?',
+            activeBasePath: 'blog',
           },
           {
             href: 'https://github.com/jwmcglynn',
