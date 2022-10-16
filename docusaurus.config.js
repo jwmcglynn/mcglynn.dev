@@ -84,10 +84,6 @@ const config = {
             label: 'Docs',
           },
           {
-            to: '/', label: 'Blog', position: 'left',
-            activeBasePath: 'blog',
-          },
-          {
             href: 'https://github.com/jwmcglynn',
             label: 'GitHub',
             position: 'right',
