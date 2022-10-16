@@ -1,6 +1,7 @@
 ---
 title: Coordinate systems
 ---
+Updated: Mar 2018
 
 With the rise of AR and VR, understanding coordinate systems and the transforms between them is becoming more important than ever.  However, each 3D library has it's own conventions, so context switching between them is difficult, so I decided to write this series to improve my understanding, provide a future reference, and to help others in the process.
 

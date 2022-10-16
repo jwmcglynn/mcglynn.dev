@@ -42,7 +42,7 @@ const config = {
           rehypePlugins: [katex],
         },
         blog: {
-          showReadingTime: true,
+          showReadingTime: false,
           routeBasePath: '/', // Serve the blog at the site's root
         },
         theme: {

@@ -2,6 +2,7 @@
 title: Matrix math for 3d graphics
 sidebar_position: 2
 ---
+Updated: Nov 2017
 
 This document focuses on 3D affine transformation matrices, which take the form of a 4x4 matrix:
 
