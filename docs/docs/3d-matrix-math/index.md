@@ -209,13 +209,13 @@ Here is a table which lists the default properties of matrices and coordinate sy
 
 |              | OpenGL                   | DirectX     | Unity        | Unreal      |
 |-------------:|--------------------------|-------------|--------------|-------------|
-| Handedness   | Right-handed<sup>1</sup> | Left-handed | Left-handed  | Left-handed |
+| Handedness   | Right-handed[^1] | Left-handed | Left-handed  | Left-handed |
 | Up Direction | +Y up                    | +Y up       | +Y up        | +Z up       |
-| Layout       | Column-major<sup>2</sup> | Row-major   | Column-major | Row-major   |
-{: .alt}
+| Layout       | Column-major[^2] | Row-major   | Column-major | Row-major   |
 
-<sup>1</sup> OpenGL is *right-handed* in object-space and world-space, but left-handed in screen-space. See this [stack overflow post](https://stackoverflow.com/a/12336360).
-<sup>2</sup> OpenGL notation is typically *column-major*, as seen in the OpenGL specification and the OpenGL reference manual, but the in-memory layout is *row-major*. See question 9.005 in the FAQ on [this page](https://www.opengl.org/archives/resources/faq/technical/transformations.htm).
+[^1]: OpenGL is *right-handed* in object-space and world-space, but left-handed in screen-space. See this [stack overflow post](https://stackoverflow.com/a/12336360).
+
+[^2]: OpenGL notation is typically *column-major*, as seen in the OpenGL specification and the OpenGL reference manual, but the in-memory layout is *row-major*. See question 9.005 in the FAQ on [this page](https://www.opengl.org/archives/resources/faq/technical/transformations.htm).
 
 ### OpenGL
 
