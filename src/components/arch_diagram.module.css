@@ -4,16 +4,34 @@ text {
   dominant-baseline: middle;
 }
 
-line {
-  color: #CCC;
+.label {
+  fill: var(--ifm-color-content);
+}
+
+.labelBackground {
+  fill: var(--ifm-background-color);
+}
+
+[data-theme='light'] line,
+[data-theme='light'] polygon {
+  stroke: #555;
+  fill: #555;
+}
+
+[data-theme='dark'] line,
+[data-theme='dark'] polygon {
   stroke: #CCC;
-  stroke-width: 2px;
-  stroke-dasharray: 20px 10px;
-  marker-end: url(#arrowhead);
+  fill: #ccc;
 }
 
 polygon {
-  fill: #CCC;
+  stroke-width: 0;
+}
+
+line {
+  stroke-width: 2px;
+  stroke-dasharray: 20px 10px;
+  marker-end: url(#arrowhead);
 }
 
 .dark_blue text {
@@ -31,4 +49,8 @@ rect {
 
 .dark_blue rect {
   fill: #004faf;
+}
+
+.gray rect {
+  fill: #ddd;
 }

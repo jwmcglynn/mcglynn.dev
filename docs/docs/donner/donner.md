@@ -22,13 +22,11 @@ Donner currently renders with Skia as core functionality is being implemented.  
 
 ## High-level Architecture
 
-import SystemContextSvg from './System Context.svg'
 import ContainerSvg from './Container.svg'
-import {C4Box, SystemContextDiagram, Connection} from '@site/src/components/arch_diagram';
+import {C4Diagram, C4Box, Connection} from '@site/src/components/arch_diagram';
 
 <Figure caption="System context diagram, Donner SVG Library">
-  <SystemContextSvg />
-  <SystemContextDiagram>
+  <C4Diagram>
     <C4Box title="Donner Library User" type="Person">
      An app or game with the Donner library integrated.
     </C4Box>
@@ -38,7 +36,16 @@ import {C4Box, SystemContextDiagram, Connection} from '@site/src/components/arch
     <Connection from="Donner Library User" to="Donner">
       Loads SVG files and optionally modifies their contents
     </Connection>
-  </SystemContextDiagram>
+    <C4Box title="Rendering backend" type="Software System" x="400" y="300" existing="true">
+      Parses SVG files, exposes the SVG document model, and computes a rendering tree.
+    </C4Box>
+    <Connection from="Donner" to="Rendering backend">
+      Dispatches draw calls
+    </Connection>
+    <Connection from="Rendering backend" to="Donner Library User">
+      Produces rendered image buffer
+    </Connection>
+  </C4Diagram>
 </Figure>
 
 At its core, Donner is an SVG engine. Instead of treating SVGs as static images, they are dynamic scenes which can be modified, animated, or transformed.
@@ -51,7 +58,59 @@ Donner does not render the document itself, but instead uses Skia to do the rend
 
 
 <Figure caption="Container diagram, Donner SVG Library">
-  <ContainerSvg />
+  <C4Diagram>
+    <C4Box title="Donner Library User" x="300" type="Person">
+     An app or game with the Donner library integrated.
+    </C4Box>
+    <Connection from="Donner Library User" to="Parser Suite">
+      Loads SVG documents using
+    </Connection>
+    <Connection from="Donner Library User" to="API Frontend">
+      Inspects or modifies the SVG document using
+    </Connection>
+    <C4Box title="Parser Suite" type="Container: Library" y="200">
+      Uses rapidxml_ns to parse XML and contains hand-rolled parsers for SVG components such as paths, transforms, lengths, etc.
+    </C4Box>
+    <Connection from="Parser Suite" to="Styling">
+      Parses and instantiates styling with
+    </Connection>
+    <Connection from="Parser Suite" to="Document Model">
+      Creates and instantiates the
+    </Connection>
+    <C4Box title="API Frontend" type="Container: ECS-based Library" x="375" y="200">
+      Provides a DOM-style API to allow accessing and modifying the SVG document tree.
+    </C4Box>
+    <Connection from="API Frontend" to="Document Model">
+      Translates API calls into
+    </Connection>
+    <C4Box title="Rendering backend" type="Software System" x="700" y="300" existing="true">
+      Parses SVG files, exposes the SVG document model, and computes a rendering tree.
+    </C4Box>
+    <Connection from="Rendering backend" to="Donner Library User">
+      Produces rendered image buffer
+    </Connection>
+    <C4Box title="Styling" type="Container: Library" y="450">
+      Provides a DOM-style API to allow accessing and modifying the SVG document tree.
+    </C4Box>
+    <Connection from="Styling" to="CSS">
+      Parses CSS stylesheets, properties, and attributes with
+    </Connection>
+    <C4Box title="Document Model" type="Container: Library" x="325" y="450">
+      Provides a DOM-style API to allow accessing and modifying the SVG document tree.
+    </C4Box>
+    <C4Box title="CSS" type="Container: Library" y="700">
+      Parses CSS stylesheets, handles property inheritance, and evaluates CSS selectors.
+    </C4Box>
+    <C4Box title="Renderer" type="Container: Library" x="600" y="700">
+      Instantiates the rendering tree from the document model and translates that to draw calls.
+    </C4Box>
+    <Connection from="Renderer" to="Document Model">
+      Accesses document tree
+    </Connection>
+    <Connection from="Renderer" to="Rendering backend">
+      Dispatches draw calls
+    </Connection>
+  </C4Diagram>
 </Figure>
 
 - Parser

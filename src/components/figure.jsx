@@ -5,7 +5,7 @@ export default function Figure({ src, caption, children }) {
   return (
     <figure>
       {children}
-      <figcaption>{`[Figure: ${caption}]`}</figcaption>
+      <figcaption style={{ textAlign: "center" }}>{`[Figure: ${caption}]`}</figcaption>
     </figure>
   )
 }

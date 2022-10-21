@@ -1,11 +1,14 @@
 import React from 'react';
+import PropTypes from 'prop-types';
 import styles from './arch_diagram.module.css';
+import { defaultProps } from 'prism-react-renderer';
 
 const boxWidth = 240;
 const boxPadding = 10;
 const titleFont = "bold 20px sans-serif";
 const typeFont = "normal 10px sans-serif";
 const descriptionFont = "normal 13px sans-serif";
+const labelFont = "bold 13px sans-serif";
 
 function measureText(text, font) {
   const canvas = document.createElement("canvas");
@@ -25,10 +28,12 @@ export function splitLines(text, font, width) {
   const result = [];
   let line = "";
   let currentLength = 0;
+  let maxLength = 0;
   for (let i = 0; i < words.length; ++i) {
     if (currentLength + lengths[i] > width) {
       result.push(line);
       line = words[i];
+      maxLength = Math.max(maxLength, currentLength);
       currentLength = lengths[i];
     } else {
       currentLength += lengths[i];
@@ -40,18 +45,19 @@ export function splitLines(text, font, width) {
     result.push(line);
   }
 
-  return result;
+  return [result, Math.max(maxLength, currentLength)];
 }
 
 function textBoxInfo(text, font, width) {
-  const lines = splitLines(text, font, width);
+  const [lines, maxLength] = splitLines(text, font, width);
   const measure = measureText(text, font);
   const lineHeight = 1.2 * (measure.fontBoundingBoxAscent + measure.fontBoundingBoxDescent);
 
   return {
     lines: lines,
     measure: measure,
-    lineHeight: lineHeight
+    lineHeight: lineHeight,
+    actualWidth: maxLength,
   };
 }
 
@@ -59,91 +65,297 @@ function textBoxHeight(info) {
   return info.lineHeight * info.lines.length + 15;
 }
 
+/**
+ * 2D Vector class, for storing x/y coordinate data.
+ */
+class Vec2 {
+  /**
+   * @param {Number} x 
+   * @param {Number} y 
+   */
+  constructor(x, y) {
+    this.x = +x;
+    this.y = +y;
+  }
+
+  /**
+   * Add, operator+
+   * 
+   * @param {Vec2} otherVec
+   * @returns {Vec2} sum vector
+   */
+  add(otherVec) {
+    return new Vec2(this.x + otherVec.x, this.y + otherVec.y);
+  }
+
+  /**
+   * Subtract, operator-
+   * 
+   * @param {Vec2} otherVec
+   * @returns {Vec2} difference vector
+   */
+  subtract(otherVec) {
+    return new Vec2(this.x - otherVec.x, this.y - otherVec.y);
+  }
+
+  /**
+   * Scale the vector by a number
+   * 
+   * @param {Number} scale multiplier
+   * @returns {Vec2} scaled vector
+   */
+  scale(scale) {
+    return new Vec2(this.x * scale, this.y * scale);
+  }
+
+  /**
+   * Get the length of the vector.
+   * 
+   * @returns {Number} length of the vector
+   */
+  length() {
+    return Math.sqrt(this.x * this.x + this.y * this.y);
+  }
+
+  /**
+   * @returns {string} string representation of the vector
+   */
+  toString() {
+    return `(${this.x}, ${this.y})`;
+  }
+}
+
+class Box2 {
+  /**
+   * @param {Vec2} topLeft 
+   * @param {Vec2} size 
+   */
+  constructor(topLeft, size) {
+    this.topLeft = topLeft;
+    this.size = size;
+  }
+
+  /**
+   * @returns {Vec2} Bottom right coordinate.
+   */
+  bottomRight() {
+    return this.topLeft.add(this.size);
+  }
+
+  /**
+   * @returns {Vec2} Box center coordinate.
+   */
+  center() {
+    return this.topLeft.add(this.size.scale(0.5));
+  }
+
+  /**
+   * Gets the attachment point on this box, given the destination box location.
+   * 
+   * There are four possible attachment points, counted in clockwise order:
+   * 
+   *    +---1---+
+   *    |       |
+   *    4       2
+   *    |       |
+   *    +---3---+
+   * 
+   * The attachment point chosen is the closest one to the destination.
+   * 
+   * @param {Vec2} dest Destination coordinate.
+   * @returns {Vec2} Attachment point coordinate.
+   */
+  findAttachment(dest) {
+    const points = [
+      new Vec2(this.center().x, this.topLeft.y),
+      new Vec2(this.bottomRight().x, this.center().y),
+      new Vec2(this.center().x, this.bottomRight().y),
+      new Vec2(this.topLeft.x, this.center().y),
+    ];
+
+    const weights = [1.0, 1.15, 1.0, 1.15];
+
+    const closestPoint = points.map((point, index) => [dest.subtract(point).length() * weights[index], point]).reduce((previous, current) => {
+      return previous[0] < current[0] ? previous : current;
+    })[1];
+
+    return closestPoint;
+  }
+
+}
+
 class MultilineTextBox extends React.Component {
+  static propTypes = {
+    /** Box x coordinate, default 0 */
+    x: PropTypes.number,
+    /** Box y coordinate, default 0 */
+    y: PropTypes.number,
+    /** Font string, for example "normal 10px sans-serif" */
+    font: PropTypes.string,
+    /** Width of the text box */
+    width: PropTypes.number,
+    /** Additional padding on left and right edges */
+    padding: PropTypes.number,
+    /** Draw a background text box (for labels) */
+    background: PropTypes.bool,
+    /** If true, center the text vertically as well */
+    centerY: PropTypes.bool,
+  };
+
+  static defaultProps = {
+    padding: 0,
+    x: 0,
+    y: 0,
+    background: false,
+    centerY: false,
+  };
+
   constructor(props) {
     super(props);
-    const info = textBoxInfo(props.children, props.font, props.width - props.padding * 2);
+    const padding = props.padding || 0;
+    const info = textBoxInfo(props.children, props.font, props.width - padding * 2);
 
     this.lines = info.lines;
     this.measure = info.measure;
     this.lineHeight = info.lineHeight;
+    this.actualWidth = info.actualWidth;
+    this.pos = new Vec2(props.x || 0, props.y || 0);
+
+    if (props.centerY) {
+      this.pos.y -= (textBoxHeight(this) - 10) / 2;
+    }
   }
 
   render() {
-    return this.lines.map((line, index) => (
-      <text key={index} x={this.props.width / 2} y={this.measure.fontBoundingBoxAscent + index * this.lineHeight} style={{ font: this.props.font }}>{line}</text>
+    const text = this.lines.map((line, index) => (
+      <text key={index} className={this.props.className} x={this.pos.x + this.props.width / 2} y={this.pos.y + this.measure.fontBoundingBoxAscent + index * this.lineHeight} style={{ font: this.props.font }}>{line}</text>
     ));
+
+    return <>
+      {
+        this.props.background &&
+        <rect className={styles.labelBackground} x={this.pos.x + 5} y={this.pos.y} width={this.actualWidth} height={this.lineHeight * this.lines.length} />
+      }
+      {text}
+    </>;
   }
 }
 
-export function SystemContextDiagram({ children }) {
-  const boxes = {};
-  const childrenArray = React.Children.toArray(children);
+export class C4Diagram extends React.Component {
+  constructor(props) {
+    super(props);
 
-  const boxElms = [];
-  const arrowElms = [];
+    /**
+     * @type {Array<{name: string, box: Box2}>}
+     */
+    const boxes = {};
+    const childrenArray = React.Children.toArray(this.props.children);
 
-  for (const key in childrenArray) {
-    const child = childrenArray[key];
+    const boxElms = [];
+    const arrowElms = [];
+    let svgSize = new Vec2(0, 0);
 
-    if (child.props.mdxType == 'C4Box') {
-      const height = 50 + textBoxHeight(textBoxInfo(child.props.children, descriptionFont, boxWidth - 2 * boxPadding));
-      boxes[child.props.title] = {
-        width: boxWidth,
-        height: height,
-        x: child.props.x || 0,
-        y: child.props.y || 0,
-      };
-      boxElms.push(child);
+    for (const key in childrenArray) {
+      const child = childrenArray[key];
+
+      if (child.props.mdxType == 'C4Box') {
+        const height = 50 + textBoxHeight(textBoxInfo(child.props.children, descriptionFont, boxWidth - 2 * boxPadding));
+        boxes[child.props.title] = new Box2(
+          new Vec2(child.props.x || 0, child.props.y || 0),
+          new Vec2(boxWidth, height)
+        );
+        const bottomRight = boxes[child.props.title].bottomRight();
+        svgSize = new Vec2(Math.max(svgSize.x, bottomRight.x), Math.max(svgSize.y, bottomRight.y));
+
+        boxElms.push(child);
+      }
     }
-  }
 
-  for (const key in childrenArray) {
-    const child = childrenArray[key];
+    for (const key in childrenArray) {
+      const child = childrenArray[key];
 
-    if (child.props.mdxType == 'Connection') {
-      const from = boxes[child.props.from];
-      const to = boxes[child.props.to];
+      if (child.props.mdxType == 'Connection') {
+        const from = boxes[child.props.from];
+        const to = boxes[child.props.to];
 
-      arrowElms.push(React.cloneElement(child,
-        {
-          x1: from.x + from.width / 2,
-          y1: from.y + from.height,
-          x2: to.x + to.width / 2,
-          // The arrowhead protrudes slightly longer than the line, otherwise the line may be
-          // visible at the point. Shorten the line to compensate.
-          y2: to.y - 10,
-        }));
+        const start = from.findAttachment(to.center());
+        let end = to.findAttachment(start);
+
+        // The arrowhead protrudes slightly longer than the line, otherwise the line may be
+        // visible at the point. Shorten the line to compensate.
+        const arrowHeadLength = 10;
+        const len = end.subtract(start).length();
+        const vec = end.subtract(start).scale(1 / len);
+        end = start.add(vec.scale(len - arrowHeadLength));
+
+        arrowElms.push(React.cloneElement(child,
+          {
+            start, end
+          }));
+      }
     }
+
+    this.svgSize = svgSize;
+    this.boxElms = boxElms;
+    this.arrowElms = arrowElms;
   }
 
-  return (
-    <svg width="600" height="450">
-      <defs>
-        <marker id="arrowhead" markerWidth="10" markerHeight="7"
-          refX="5" refY="3.5" orient="auto">
-          <polygon points="0 0, 10 3.5, 0 7" />
-        </marker>
-      </defs>
-      {boxElms}
-      {arrowElms}
-    </svg>
-  )
+  render() {
+    return (
+      <svg width={this.svgSize.x} height={this.svgSize.y}>
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7"
+            refX="5" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" />
+          </marker>
+        </defs>
+        {this.boxElms}
+        {this.arrowElms}
+      </svg>
+    )
+  }
 }
 
-export function Connection({ from, to, x1, x2, y1, y2, children }) {
-  return <>
-    <line x1={x1} y1={y1} x2={x2} y2={y2} />
-  </>
+export class Connection extends React.Component {
+  static propTypes = {
+    from: PropTypes.string,
+    to: PropTypes.string,
+    start: PropTypes.instanceOf(Vec2),
+    end: PropTypes.instanceOf(Vec2),
+  };
+
+  static defaultProps = {
+    start: new Vec2(0, 0),
+    end: new Vec2(0, 0),
+  };
+
+  constructor(props) {
+    super(props);
+  }
+
+  render() {
+    const { from, to, start = defaultProps.start, end = defaultProps.end, children } = this.props;
+
+    const extent = end.subtract(start);
+    let width = Math.abs(extent.y) < 50 ? Math.abs(extent.x) * 0.6 : Math.max(Math.abs(extent.x), 200);
+    const center = start.add(extent.scale(0.5));
+
+    return <>
+      <line x1={start.x} y1={start.y} x2={end.x} y2={end.y} />
+      <MultilineTextBox className={styles.label} background={true} centerY={true} x={center.x - width / 2} y={center.y} width={width} font={labelFont}>
+        {children}
+      </MultilineTextBox>
+    </>
+  }
 }
 
-export function C4Box({ x, y, title, type, children }) {
-  const width = boxWidth;
-  const padding = boxPadding;
-  const descriptionHeight = textBoxHeight(textBoxInfo(children, descriptionFont, width - 2 * padding));
+export function C4Box({ x, y, title, type, children, existing }) {
+  const descriptionHeight = textBoxHeight(textBoxInfo(children, descriptionFont, boxWidth - 2 * boxPadding));
 
   let style = styles.mid_blue;
-  if (type == "Person") {
+  if (existing) {
+    style = styles.gray;
+  } else if (type == "Person") {
     style = styles.dark_blue;
   }
 
@@ -151,13 +363,13 @@ export function C4Box({ x, y, title, type, children }) {
 
   return (
     <g className={style} transform={transform}>
-      <rect width={width} height={descriptionHeight + 50} />
-      <text x={width / 2} y="24px" width={width - 2 * padding} style={{ font: titleFont }}>
+      <rect width={boxWidth} height={descriptionHeight + 50} />
+      <text x={boxWidth / 2} y={24} width={boxWidth - 2 * boxPadding} style={{ font: titleFont }}>
         {title}
       </text>
-      <text x={width / 2} y="45px" style={{ font: typeFont }}>[{type}]</text>
+      <text x={boxWidth / 2} y={45} style={{ font: typeFont }}>[{type}]</text>
       <g transform="translate(0 55)">
-        <MultilineTextBox width={width} font={descriptionFont} padding={padding}>
+        <MultilineTextBox width={boxWidth} font={descriptionFont} padding={boxPadding}>
           {children}
         </MultilineTextBox>
       </g>
