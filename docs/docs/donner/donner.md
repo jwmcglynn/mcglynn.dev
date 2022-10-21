@@ -1,3 +1,6 @@
+---
+draft: true
+---
 import Figure from '@site/src/components/figure'
 
 # Donner SVG
