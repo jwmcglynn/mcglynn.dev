@@ -25,7 +25,6 @@ Donner currently renders with Skia as core functionality is being implemented.  
 
 ## High-level Architecture
 
-import ContainerSvg from './Container.svg'
 import {C4Diagram, C4Box, Connection} from '@site/src/components/arch_diagram';
 
 <Figure caption="System context diagram, Donner SVG Library">
@@ -40,7 +39,7 @@ import {C4Diagram, C4Box, Connection} from '@site/src/components/arch_diagram';
       Loads SVG files and optionally modifies their contents
     </Connection>
     <C4Box title="Rendering backend" type="Software System" x="400" y="300" existing="true">
-      Parses SVG files, exposes the SVG document model, and computes a rendering tree.
+      Takes draw commands and renders the final image.
     </C4Box>
     <Connection from="Donner" to="Rendering backend">
       Dispatches draw calls

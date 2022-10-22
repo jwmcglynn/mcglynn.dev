@@ -1,7 +1,8 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import styles from './arch_diagram.module.css';
-import { defaultProps } from 'prism-react-renderer';
+import ExecutionEnvironment from '@docusaurus/ExecutionEnvironment';
+import BrowserOnly from '@docusaurus/BrowserOnly';
 
 const boxWidth = 240;
 const boxPadding = 10;
@@ -11,10 +12,18 @@ const descriptionFont = "normal 13px sans-serif";
 const labelFont = "bold 13px sans-serif";
 
 function measureText(text, font) {
-  const canvas = document.createElement("canvas");
-  const context = canvas.getContext("2d");
-  context.font = font;
-  return context.measureText(text);
+  if (ExecutionEnvironment.canUseDOM) {
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+    context.font = font;
+    return context.measureText(text);
+  } else {
+    return {
+      width: text.length * 10,
+      fontBoundingBoxAscent: 10,
+      fontBoundingBoxDescent: 10,
+    };
+  }
 }
 
 function getTextWidth(text, font) {
@@ -212,29 +221,28 @@ class MultilineTextBox extends React.Component {
 
   constructor(props) {
     super(props);
-    const padding = props.padding || 0;
-    const info = textBoxInfo(props.children, props.font, props.width - padding * 2);
-
-    this.lines = info.lines;
-    this.measure = info.measure;
-    this.lineHeight = info.lineHeight;
-    this.actualWidth = info.actualWidth;
     this.pos = new Vec2(props.x || 0, props.y || 0);
-
-    if (props.centerY) {
-      this.pos.y -= (textBoxHeight(this) - 10) / 2;
-    }
   }
 
   render() {
-    const text = this.lines.map((line, index) => (
-      <text key={index} className={this.props.className} x={this.pos.x + this.props.width / 2} y={this.pos.y + this.measure.fontBoundingBoxAscent + index * this.lineHeight} style={{ font: this.props.font }}>{line}</text>
-    ));
+    const padding = this.props.padding || 0;
+    const info = textBoxInfo(this.props.children, this.props.font, this.props.width - padding * 2);
+
+    let pos = this.pos;
+    if (this.props.centerY) {
+      pos = new Vec2(pos.x, pos.y - (textBoxHeight(info) - 10) / 2);
+    }
+
+    const text = [];
+    for (let i = 0; i < info.lines.length; i++) {
+      const line = info.lines[i];
+      text.push(<text key={i} className={this.props.className} x={pos.x + this.props.width / 2} y={pos.y + info.measure.fontBoundingBoxAscent + i * info.lineHeight} style={{ font: this.props.font }}>{line}</text>);
+    }
 
     return <>
       {
         this.props.background &&
-        <rect className={styles.labelBackground} x={this.pos.x + 5} y={this.pos.y} width={this.actualWidth} height={this.lineHeight * this.lines.length} />
+        <rect className={styles.labelBackground} x={pos.x + 5} y={pos.y} width={info.actualWidth} height={info.lineHeight * info.lines.length} />
       }
       {text}
     </>;
@@ -242,9 +250,7 @@ class MultilineTextBox extends React.Component {
 }
 
 export class C4Diagram extends React.Component {
-  constructor(props) {
-    super(props);
-
+  render() {
     /**
      * @type {Array<{name: string, box: Box2}>}
      */
@@ -288,53 +294,37 @@ export class C4Diagram extends React.Component {
         const vec = end.subtract(start).scale(1 / len);
         end = start.add(vec.scale(len - arrowHeadLength));
 
-        arrowElms.push(React.cloneElement(child,
-          {
-            start, end
-          }));
+        arrowElms.push(
+          <RenderedConnection key={child.key} start={start} end={end}>
+            {child.props.children}
+          </RenderedConnection>
+        );
       }
     }
 
-    this.svgSize = svgSize;
-    this.boxElms = boxElms;
-    this.arrowElms = arrowElms;
-  }
-
-  render() {
     return (
-      <svg width={this.svgSize.x} height={this.svgSize.y}>
+      <svg width={svgSize.x} height={svgSize.y}>
         <defs>
           <marker id="arrowhead" markerWidth="10" markerHeight="7"
             refX="5" refY="3.5" orient="auto">
             <polygon points="0 0, 10 3.5, 0 7" />
           </marker>
         </defs>
-        {this.boxElms}
-        {this.arrowElms}
+        {boxElms}
+        {arrowElms}
       </svg>
     )
   }
 }
 
-export class Connection extends React.Component {
+class RenderedConnection extends React.Component {
   static propTypes = {
-    from: PropTypes.string,
-    to: PropTypes.string,
     start: PropTypes.instanceOf(Vec2),
     end: PropTypes.instanceOf(Vec2),
   };
 
-  static defaultProps = {
-    start: new Vec2(0, 0),
-    end: new Vec2(0, 0),
-  };
-
-  constructor(props) {
-    super(props);
-  }
-
   render() {
-    const { from, to, start = defaultProps.start, end = defaultProps.end, children } = this.props;
+    const { start, end, children } = this.props;
 
     const extent = end.subtract(start);
     let width = Math.abs(extent.y) < 50 ? Math.abs(extent.x) * 0.6 : Math.max(Math.abs(extent.x), 200);
@@ -347,6 +337,13 @@ export class Connection extends React.Component {
       </MultilineTextBox>
     </>
   }
+};
+
+export class Connection extends React.Component {
+  static propTypes = {
+    from: PropTypes.string,
+    to: PropTypes.string,
+  };
 }
 
 export function C4Box({ x, y, title, type, children, existing }) {
