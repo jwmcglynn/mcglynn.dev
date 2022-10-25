@@ -3,6 +3,7 @@
 import {C4Diagram, C4Box, Connection} from '@site/src/components/arch_diagram';
 import Figure from '@site/src/components/figure';
 import styles from '@site/src/components/arch_diagram.module.css';
+import {headerHeight, boxWidth, boxPadding, titleFont, typeFont, descriptionFont, labelFont} from '@site/src/components/arch_diagram';
 
 These docs support [C4 Diagrams](c4-diagrams), which are `<svg>` files generated from React components. This page describes how these diagrams are constructed.
 
@@ -24,23 +25,21 @@ The `<C4Box>` component draws the following:
 
 SVG, unlike HTML, doesn't automatically layout boxes based on their content.
 
-import {boxWidth, boxPadding, titleFont, typeFont, descriptionFont, labelFont} from '@site/src/components/arch_diagram';
-
 The SVG is composed of a background rect:
 
 <svg className={styles.gray}>
-  <rect x={0} y={0} width={boxWidth} height={120} />
+  <rect x={0} y={0} width={boxWidth} height={111} />
 </svg>
 
 And text lines drawn on top of it:
 
 <svg className={styles.gray}>
-  <rect x={0} y={0} width={boxWidth} height={120} />
+  <rect x={0} y={0} width={boxWidth} height={111} />
   <text x={boxWidth / 2} y={24} width={boxWidth - boxPadding} style={{ font: titleFont }}>
     Box Title
   </text>
   {
-    [24, 45, 65, 82, 99].map((y) => (
+    [24, 45, 67, 82, 97].map((y) => (
       <line x1={boxPadding} y1={y} x2={boxWidth - boxPadding} y2={y} style={{stroke: 'red'}} />
     ))
   }
@@ -173,21 +172,130 @@ Most Node.js libraries for font metrics use the same Canvas-based approach, so t
 
 For now, fontkit is used, but it may be replaced with a custom implementation in the future. Here is a demo of the text size as measured between the browser and fontkit.
 
-import {measureInterText} from '@site/src/components/font_measure.jsx';
+import {measureInterText} from '@site/src/utils/font_measure';
 
-export function MeasureText({text}) {
-  const info = measureInterText(text, 12);
+export function MeasureText({text, size}) {
+  const info = measureInterText(text, size);
   return <>
-    <div style={{fontSize: 12}}>{text}</div>
+    <div style={{fontSize: size}}>{text}</div>
     <div style={{width: info.width, height: info.lineSpacing, backgroundColor: 'red'}} />
   </>;
 }
 
-<div style={{border: '2px #ddd solid', padding: 10, borderRadius: 10}}>
-  <MeasureText text="This is some sample text." />
+<div style={{border: '2px #ddd solid', padding: 10, borderRadius: 10, marginBottom: '1em'}}>
+  <MeasureText text="This is some sample text." size={14} />
 </div>
 
-Pretty-close! Surprisingly enough the font metrics originate from a completely different font, the [Inter](https://github.com/rsms/inter) font family.  This font was chosen since it's open source and is nearly a drop-in replacement for the default macOS font, SF Pro.
+Pretty close! Surprisingly enough the font metrics originate from a completely different font, the [Inter](https://github.com/rsms/inter) font family.  This font was chosen since it's open source and is nearly a drop-in replacement for the default macOS font, SF Pro.
 
-The downside of the current approach is that fontkit is also used on the client side, which requires downloading the fontkit library and font to the browser.
-- Fontkit: 
+The downside of the current approach is that fontkit is also used on the client side, which requires downloading the fontkit library and font to the browser. Looking at build outputs:
+
+```
+1.2M    build/assets/js
+2.3M    build.new/assets/js
+```
+
+So about **1.1 MB** of data may be downloaded to the browser.  A better approach that reduces the download size impact should be considered in the future.
+
+To compute the metrics, the `Inter-Regular.woff2` file is used since it had a slightly smaller binary size (97K vs 131K for `.woff`).
+
+Fontkit provides fewer APIs in the browser than in node.js, only the `Buffer`-based [`fontkit.create`](https://github.com/foliojs/fontkit/blob/master/src/base.js) API is available. To load a buffer, use the webpack `binary-loader` extension:
+
+```jsx title=font_measure.js
+var fontkit = require('fontkit');
+import fontData from '!!binary-loader!./../../static/font/Inter-Regular.woff2';
+
+function toBuffer(binaryDataStr) {
+  let array = new Uint8Array(binaryDataStr.length);
+  for (let i = 0; i < binaryDataStr.length; ++i) {
+    array[i] = binaryDataStr.charCodeAt(i);
+  }
+
+  return array;
+}
+
+// Cache since font creation is slow.
+const font = fontkit.create(toBuffer(fontData));
+
+/**
+ * Measure the font metrics of the given text using the Inter Regular font.
+ * 
+ * @param {string} text to measure 
+ * @param {number} fontSize in pixels
+ * @returns {{width: number, ascent: number, descent: number, lineSpacing: number}} dict containing
+ *   font metrics, all numbers positive
+ */
+export function measureInterText(text, fontSize) {
+  const glyphRun = font.layout(text);
+
+  const scale = fontSize / font.unitsPerEm;
+  const ascent = Math.abs(font.ascent * scale);
+  const descent = Math.abs(font.descent * scale);
+
+  return {
+    width: glyphRun.advanceWidth * scale,
+    ascent,
+    descent,
+    lineSpacing: (ascent + descent) * 1.2, // Scale the height by 1.2 to add more padding.
+  };
+}
+```
+
+### Aside: Faking SVG text autolayout with `<textPath>`
+
+While SVG doesn't support autolayout, there is still one trick we can use: `<textPath>`, which lets us draw text along a path, and there's nothing that requires that path to be continuous. Here's a demo of `<textPath>`:
+
+```jsx live
+<svg height="50">
+  <path
+    id="MyPath" fill="none" stroke="red"
+    d="M10,10 H190 M10,30 H190" />
+  <text>
+    <textPath href="#MyPath" startOffset="0%" style={{
+      fontSize: 14,
+      textAnchor: 'start',
+      fill: 'var(--ifm-font-color-base)',
+    }}>The quick brown fox jumps over the lazy dog.</textPath>
+  </text>
+</svg>
+```
+
+### Box height calculation
+
+The box calculation makes several assumptions:
+- There is only a single line for the title and subtitle.
+- The box has a fixed width and padding.
+
+This is represented by the following diagram:
+
+<svg>
+  <g className={styles.gray}><rect x={0} y={0} width={boxWidth} height={111} /></g>
+  <g style={{fill: 'none', stroke: 'red'}}>
+    <rect x={1} y={1} width={boxWidth} height={50} style={{fill: 'none', stroke: 'red'}} />
+    <rect x={1} y={51} width={boxWidth} height={45} style={{fill: 'none', stroke: 'red'}} />
+    <rect x={1} y={96} width={boxWidth} height={15} style={{fill: 'none', stroke: 'red'}} />
+  </g>
+  <text x={boxWidth / 2} y={25} width={boxWidth - boxPadding} style={{ font: descriptionFont }}>
+    Header: 50px height
+  </text>
+  <text x={boxWidth / 2} y={75} width={boxWidth - boxPadding} style={{ font: descriptionFont }}>
+    Description (calculated)
+  </text>
+  <text x={boxWidth / 2} y={105} width={boxWidth - boxPadding} style={{ font: descriptionFont }}>
+    Footer: 15px height
+  </text>
+</svg>
+
+- **Header**: 50px
+- **Description**: Height calculated using the `measureInterText` function.
+- **Footer**: 15px
+
+To calculate the height of the description, use a naive approach that:
+- Measures the length of each word in the string along with a space: `"{word} "`.
+- Adds words to a line until the maximum width is reached, and then start the next line.
+- Returns the total number of lines required.
+
+## TODO
+
+- Drawing the box
+- Drawing arrows

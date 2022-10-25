@@ -38,7 +38,9 @@ text {
   fill: #fff;
 }
 
-rect {
+.mid_blue rect,
+.dark_blue rect,
+.gray rect {
   rx: 6px;
   ry: 6px;
 }

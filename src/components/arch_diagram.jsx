@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import styles from './arch_diagram.module.css';
-import { measureInterText } from './font_measure';
+import { measureInterText } from '../utils/font_measure';
 
 export const headerHeight = 50;
 export const boxWidth = 240;
@@ -224,7 +224,7 @@ class MultilineTextBox extends React.Component {
     const text = [];
     for (let i = 0; i < info.lines.length; i++) {
       const line = info.lines[i];
-      text.push(<text key={i} className={this.props.className} x={pos.x + this.props.width / 2} y={pos.y + info.measure.fontBoundingBoxAscent + i * info.lineHeight} style={{ font: this.props.font }}>{line}</text>);
+      text.push(<text key={i} className={this.props.className} x={pos.x + this.props.width / 2} y={pos.y + info.measure.ascent + i * info.lineHeight} style={{ font: this.props.font }}>{line}</text>);
     }
 
     return <>
