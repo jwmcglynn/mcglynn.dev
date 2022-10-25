@@ -1,38 +1,26 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import styles from './arch_diagram.module.css';
-import ExecutionEnvironment from '@docusaurus/ExecutionEnvironment';
-import BrowserOnly from '@docusaurus/BrowserOnly';
+import { measureInterText } from './font_measure';
 
-const boxWidth = 240;
-const boxPadding = 10;
-const titleFont = "bold 20px sans-serif";
-const typeFont = "normal 10px sans-serif";
-const descriptionFont = "normal 13px sans-serif";
-const labelFont = "bold 13px sans-serif";
+export const headerHeight = 50;
+export const boxWidth = 240;
+export const boxPadding = 10;
+export const titleFont = "bold 20px sans-serif";
+export const typeFont = "normal 10px sans-serif";
+export const descriptionFont = "normal 13px sans-serif";
+export const labelFont = "bold 13px sans-serif";
+
 
 function measureText(text, font) {
-  if (ExecutionEnvironment.canUseDOM) {
-    const canvas = document.createElement("canvas");
-    const context = canvas.getContext("2d");
-    context.font = font;
-    return context.measureText(text);
-  } else {
-    return {
-      width: text.length * 10,
-      fontBoundingBoxAscent: 10,
-      fontBoundingBoxDescent: 10,
-    };
-  }
-}
-
-function getTextWidth(text, font) {
-  return measureText(text, font).width;
+  const px = font.match(/(\d+)px/)[1];
+  const size = parseInt(px) || 10;
+  return measureInterText(text, size);
 }
 
 export function splitLines(text, font, width) {
   const words = text.split(" ");
-  const lengths = words.map(word => getTextWidth(word + " ", font));
+  const lengths = words.map(word => measureText(word + " ", font).width);
 
   const result = [];
   let line = "";
@@ -60,12 +48,12 @@ export function splitLines(text, font, width) {
 function textBoxInfo(text, font, width) {
   const [lines, maxLength] = splitLines(text, font, width);
   const measure = measureText(text, font);
-  const lineHeight = 1.2 * (measure.fontBoundingBoxAscent + measure.fontBoundingBoxDescent);
+  const lineHeight = measure.lineSpacing;
 
   return {
-    lines: lines,
-    measure: measure,
-    lineHeight: lineHeight,
+    lines,
+    measure,
+    lineHeight,
     actualWidth: maxLength,
   };
 }
@@ -265,7 +253,7 @@ export class C4Diagram extends React.Component {
       const child = childrenArray[key];
 
       if (child.props.mdxType == 'C4Box') {
-        const height = 50 + textBoxHeight(textBoxInfo(child.props.children, descriptionFont, boxWidth - 2 * boxPadding));
+        const height = headerHeight + textBoxHeight(textBoxInfo(child.props.children, descriptionFont, boxWidth - 2 * boxPadding));
         boxes[child.props.title] = new Box2(
           new Vec2(child.props.x || 0, child.props.y || 0),
           new Vec2(boxWidth, height)
@@ -273,7 +261,7 @@ export class C4Diagram extends React.Component {
         const bottomRight = boxes[child.props.title].bottomRight();
         svgSize = new Vec2(Math.max(svgSize.x, bottomRight.x), Math.max(svgSize.y, bottomRight.y));
 
-        boxElms.push(child);
+        boxElms.push(React.cloneElement(child));
       }
     }
 
@@ -307,7 +295,7 @@ export class C4Diagram extends React.Component {
         <defs>
           <marker id="arrowhead" markerWidth="10" markerHeight="7"
             refX="5" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" />
+            <polygon className={styles.arrow} points="0 0, 10 3.5, 0 7" />
           </marker>
         </defs>
         {boxElms}
@@ -327,11 +315,11 @@ class RenderedConnection extends React.Component {
     const { start, end, children } = this.props;
 
     const extent = end.subtract(start);
-    let width = Math.abs(extent.y) < 50 ? Math.abs(extent.x) * 0.6 : Math.max(Math.abs(extent.x), 200);
+    const width = Math.abs(extent.y) < 50 ? Math.abs(extent.x) * 0.6 : Math.max(Math.abs(extent.x), 200);
     const center = start.add(extent.scale(0.5));
 
     return <>
-      <line x1={start.x} y1={start.y} x2={end.x} y2={end.y} />
+      <line className={styles.connection} x1={start.x} y1={start.y} x2={end.x} y2={end.y} />
       <MultilineTextBox className={styles.label} background={true} centerY={true} x={center.x - width / 2} y={center.y} width={width} font={labelFont}>
         {children}
       </MultilineTextBox>
@@ -346,8 +334,10 @@ export class Connection extends React.Component {
   };
 }
 
-export function C4Box({ x, y, title, type, children, existing }) {
-  const descriptionHeight = textBoxHeight(textBoxInfo(children, descriptionFont, boxWidth - 2 * boxPadding));
+export function C4Box(props) {
+  const { x, y, title, type, children, existing } = props;
+  const textInfo = textBoxInfo(children, descriptionFont, boxWidth - 2 * boxPadding);
+  const descriptionHeight = textBoxHeight(textInfo);
 
   let style = styles.mid_blue;
   if (existing) {

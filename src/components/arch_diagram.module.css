@@ -12,23 +12,23 @@ text {
   fill: var(--ifm-background-color);
 }
 
-[data-theme='light'] line,
-[data-theme='light'] polygon {
+[data-theme='light'] .connection,
+[data-theme='light'] .arrow {
   stroke: #555;
   fill: #555;
 }
 
-[data-theme='dark'] line,
-[data-theme='dark'] polygon {
+[data-theme='dark'] .connection,
+[data-theme='dark'] .arrow {
   stroke: #CCC;
   fill: #ccc;
 }
 
-polygon {
+.arrow {
   stroke-width: 0;
 }
 
-line {
+.connection {
   stroke-width: 2px;
   stroke-dasharray: 20px 10px;
   marker-end: url(#arrowhead);
