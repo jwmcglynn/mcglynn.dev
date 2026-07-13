@@ -462,9 +462,7 @@ fn copyPageAssets(allocator: Allocator, io: Io, output_dir: []const u8, page: *c
     var iterator = dir.iterate();
 
     while (try iterator.next(io)) |entry| {
-        if (entry.kind != .file or std.mem.eql(u8, entry.name, ".DS_Store")) continue;
-        const extension = std.fs.path.extension(entry.name);
-        if (std.mem.eql(u8, extension, ".md") or std.mem.eql(u8, extension, ".css")) continue;
+        if (entry.kind != .file or !shouldCopyPageAsset(entry.name)) continue;
 
         const source = try std.fs.path.join(allocator, &.{ source_parent, entry.name });
         const destination = if (std.mem.eql(u8, page.route, "/"))
@@ -473,6 +471,13 @@ fn copyPageAssets(allocator: Allocator, io: Io, output_dir: []const u8, page: *c
             try std.fmt.allocPrint(allocator, "{s}/media{s}/{s}", .{ output_dir, page.route, entry.name });
         try cwd.copyFile(source, cwd, destination, io, .{ .make_path = true });
     }
+}
+
+fn shouldCopyPageAsset(name: []const u8) bool {
+    if (name.len == 0 or name[0] == '.') return false;
+    const extension = std.fs.path.extension(name);
+    return !std.ascii.eqlIgnoreCase(extension, ".md") and
+        !std.ascii.eqlIgnoreCase(extension, ".css");
 }
 
 test "front matter is flat and routes are explicit" {
@@ -538,4 +543,13 @@ test "math shell uses self-hosted CSP-compatible assets" {
     try std.testing.expect(std.mem.indexOf(u8, html, "/vendor/katex/math.js") != null);
     try std.testing.expect(std.mem.indexOf(u8, html, "cdn.jsdelivr.net") == null);
     try std.testing.expect(std.mem.indexOf(u8, html, " onload=") == null);
+}
+
+test "page assets reject hidden files and source files" {
+    try std.testing.expect(shouldCopyPageAsset("diagram.svg"));
+    try std.testing.expect(shouldCopyPageAsset("capture.PNG"));
+    try std.testing.expect(!shouldCopyPageAsset(".DS_Store"));
+    try std.testing.expect(!shouldCopyPageAsset(".private-note"));
+    try std.testing.expect(!shouldCopyPageAsset("article.md"));
+    try std.testing.expect(!shouldCopyPageAsset("theme.CSS"));
 }
