@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+  <title id="title">Three ways to use Donner</title>
+  <desc id="desc">The browser editor, an embedded C++ host, and the command-line renderer all feed the same SVG document and Donner engine, producing interactive canvas, GPU texture, or image and diagnostics outputs.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#63d9d1"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="675" fill="#101713"/>
+  <path d="M0 104H1200" stroke="#2d3b34"/>
+  <text x="64" y="47" fill="#63d9d1" font-family="Inter, ui-sans-serif, sans-serif" font-size="16" font-weight="700">TRY THE SAME ENGINE FROM THREE SURFACES</text>
+  <text x="64" y="79" fill="#f5f7ef" font-family="Inter, ui-sans-serif, sans-serif" font-size="28" font-weight="750">One SVG in, useful structure out</text>
+
+  <g font-family="Inter, ui-sans-serif, sans-serif">
+    <rect x="72" y="152" width="292" height="196" rx="4" fill="#111c18" stroke="#63d9d1"/>
+    <rect x="96" y="178" width="244" height="126" rx="4" fill="#0b100e" stroke="#52665c"/>
+    <path d="M96 207H340" stroke="#52665c"/>
+    <circle cx="112" cy="192" r="4" fill="#ff7b72"/><circle cx="126" cy="192" r="4" fill="#ffd166"/><circle cx="140" cy="192" r="4" fill="#63d9d1"/>
+    <path d="M215 222L180 276H208L195 294L260 247H231L247 222Z" fill="#ffd166"/>
+    <text x="96" y="330" fill="#f5f7ef" font-size="18" font-weight="700">Browser editor</text>
+
+    <rect x="454" y="152" width="292" height="196" rx="4" fill="#111c18" stroke="#7eb6ff"/>
+    <path d="M514 214L478 250L514 286M686 214L722 250L686 286" fill="none" stroke="#7eb6ff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="600" y="259" text-anchor="middle" fill="#f5f7ef" font-family="ui-monospace, monospace" font-size="24" font-weight="700">RendererGeode</text>
+    <text x="478" y="330" fill="#f5f7ef" font-size="18" font-weight="700">Embedded C++ API</text>
+
+    <rect x="836" y="152" width="292" height="196" rx="4" fill="#111c18" stroke="#ffd166"/>
+    <rect x="860" y="178" width="244" height="126" rx="4" fill="#0b100e" stroke="#52665c"/>
+    <path d="M860 207H1104" stroke="#52665c"/>
+    <text x="884" y="248" fill="#63d9d1" font-family="ui-monospace, monospace" font-size="18">$ donner-svg</text>
+    <text x="884" y="278" fill="#aebbb4" font-family="ui-monospace, monospace" font-size="15">drawing.svg -o out.png</text>
+    <text x="860" y="330" fill="#f5f7ef" font-size="18" font-weight="700">CLI renderer</text>
+
+    <path d="M218 362V414H522" fill="none" stroke="#63d9d1" stroke-width="3" marker-end="url(#arrow)"/>
+    <path d="M600 362V414" fill="none" stroke="#63d9d1" stroke-width="3" marker-end="url(#arrow)"/>
+    <path d="M982 362V414H678" fill="none" stroke="#63d9d1" stroke-width="3" marker-end="url(#arrow)"/>
+
+    <rect x="478" y="424" width="244" height="104" rx="4" fill="#15241e" stroke="#63d9d1" stroke-width="2"/>
+    <path d="M520 447L500 482H516L507 512L542 473H526L536 447Z" fill="#ffd166"/>
+    <text x="558" y="466" fill="#63d9d1" font-size="13" font-weight="700">DONNER CORE</text>
+    <text x="558" y="493" fill="#f5f7ef" font-size="17" font-weight="700">SVG DOM + renderer</text>
+    <text x="558" y="514" fill="#8fa199" font-size="13">same document semantics</text>
+
+    <path d="M600 540V576" stroke="#63d9d1" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="600" y="616" text-anchor="middle" fill="#f5f7ef" font-size="17" font-weight="700">interactive canvas   /   GPU texture   /   PNG + diagnostics</text>
+  </g>
+</svg>

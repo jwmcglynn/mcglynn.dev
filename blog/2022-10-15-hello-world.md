@@ -1,7 +1,9 @@
 ---
-slug: welcome
 title: Welcome
-authors: [jwmcglynn]
+route: /welcome
+kind: post
+date: 2022-10-15
+summary: A small personal site for project notes and technical writing.
 ---
 
-This is a revamp of my personal site, as an experiment as I'm learning how to use [Docusaurus](https://docusaurus.io/).
+Welcome to my personal site. It is intentionally small: Markdown source, a static generator, and a place for technical notes that are worth keeping around.

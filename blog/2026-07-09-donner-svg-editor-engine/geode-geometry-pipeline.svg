@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+  <title id="title">Geode Slug-based geometry pipeline</title>
+  <desc id="desc">A four-stage diagram showing a cubic path converted to quadratic monotonic segments, binned into horizontal and vertical bands, and covered by a two-triangle bounding quad for analytic GPU evaluation.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#63d9d1"/>
+    </marker>
+    <clipPath id="bounds"><rect x="892" y="170" width="238" height="316"/></clipPath>
+  </defs>
+  <rect width="1200" height="675" fill="#0d1411"/>
+  <path d="M0 104H1200" stroke="#2d3b34"/>
+  <text x="64" y="47" fill="#63d9d1" font-family="Inter, ui-sans-serif, sans-serif" font-size="16" font-weight="700">GEODE GPU PATH ENCODING</text>
+  <text x="64" y="79" fill="#f5f7ef" font-family="Inter, ui-sans-serif, sans-serif" font-size="28" font-weight="750">Curves stay analytic inside two triangles</text>
+
+  <g font-family="Inter, ui-sans-serif, sans-serif">
+    <text x="68" y="142" fill="#aebbb4" font-size="13" font-weight="700">1  CUBIC PATH</text>
+    <rect x="64" y="160" width="218" height="342" rx="4" fill="#111c18" stroke="#33463d"/>
+    <path d="M104 422C108 238 242 197 235 351C231 452 151 472 104 422Z" fill="#153a38" stroke="#63d9d1" stroke-width="5"/>
+    <path d="M104 422L108 238M108 238L242 197M242 197L235 351M235 351L231 452M231 452L151 472M151 472L104 422" fill="none" stroke="#7eb6ff" stroke-width="1.5" stroke-dasharray="5 6"/>
+    <g fill="#ffd166" stroke="#0d1411" stroke-width="2">
+      <circle cx="104" cy="422" r="6"/><circle cx="108" cy="238" r="6"/><circle cx="242" cy="197" r="6"/>
+      <circle cx="235" cy="351" r="6"/><circle cx="231" cy="452" r="6"/><circle cx="151" cy="472" r="6"/>
+    </g>
+    <text x="82" y="532" fill="#8fa199" font-size="13">SVG lines, cubics, quadratics</text>
+
+    <path d="M296 326H334" stroke="#63d9d1" stroke-width="3" marker-end="url(#arrow)"/>
+
+    <text x="350" y="142" fill="#aebbb4" font-size="13" font-weight="700">2  QUADRATIC + MONOTONIC</text>
+    <rect x="346" y="160" width="218" height="342" rx="4" fill="#111c18" stroke="#33463d"/>
+    <path d="M385 422Q385 282 441 238Q497 194 517 286Q537 378 493 432Q449 486 385 422Z" fill="none" stroke="#ffd166" stroke-width="5"/>
+    <g fill="#ff7b72" stroke="#0d1411" stroke-width="2">
+      <circle cx="385" cy="422" r="6"/><circle cx="441" cy="238" r="6"/><circle cx="517" cy="286" r="6"/>
+      <circle cx="493" cy="432" r="6"/><circle cx="385" cy="422" r="6"/>
+    </g>
+    <g fill="#7eb6ff">
+      <circle cx="385" cy="282" r="4"/><circle cx="497" cy="194" r="4"/><circle cx="537" cy="378" r="4"/><circle cx="449" cy="486" r="4"/>
+    </g>
+    <path d="M385 422L385 282L441 238L497 194L517 286L537 378L493 432L449 486L385 422" fill="none" stroke="#7eb6ff" stroke-width="1.5" stroke-dasharray="5 6"/>
+    <text x="366" y="532" fill="#8fa199" font-size="13">Split at X and Y extrema</text>
+
+    <path d="M578 326H616" stroke="#63d9d1" stroke-width="3" marker-end="url(#arrow)"/>
+
+    <text x="632" y="142" fill="#aebbb4" font-size="13" font-weight="700">3  HORIZONTAL + VERTICAL BANDS</text>
+    <rect x="628" y="160" width="218" height="342" rx="4" fill="#111c18" stroke="#33463d"/>
+    <g stroke="#52665c" stroke-width="1">
+      <path d="M644 208H830M644 256H830M644 304H830M644 352H830M644 400H830M644 448H830"/>
+      <path d="M674 176V486M718 176V486M762 176V486M806 176V486"/>
+    </g>
+    <path d="M665 422Q665 282 721 238Q777 194 797 286Q817 378 773 432Q729 486 665 422Z" fill="#1a4441" fill-opacity="0.72" stroke="#ffd166" stroke-width="4"/>
+    <g stroke-width="4" fill="none">
+      <path d="M644 256H830M644 352H830M644 448H830" stroke="#63d9d1"/>
+      <path d="M674 176V486M762 176V486M806 176V486" stroke="#7eb6ff"/>
+    </g>
+    <text x="648" y="532" fill="#8fa199" font-size="13">Only nearby curves enter each ray test</text>
+
+    <path d="M860 326H878" stroke="#63d9d1" stroke-width="3" marker-end="url(#arrow)"/>
+
+    <text x="896" y="142" fill="#aebbb4" font-size="13" font-weight="700">4  ANALYTIC COVERAGE</text>
+    <rect x="888" y="160" width="246" height="342" rx="4" fill="#111c18" stroke="#33463d"/>
+    <g clip-path="url(#bounds)">
+      <path d="M892 223H1130M892 276H1130M892 329H1130M892 382H1130M892 435H1130" stroke="#35524a"/>
+      <path d="M932 170V486M972 170V486M1012 170V486M1052 170V486M1092 170V486" stroke="#2e4551"/>
+      <path d="M931 422Q931 282 987 238Q1043 194 1063 286Q1083 378 1039 432Q995 486 931 422Z" fill="#ffd166" fill-opacity="0.9" stroke="#fff1b8" stroke-width="4"/>
+      <polygon points="892,170 1130,170 1130,486" fill="#63d9d1" fill-opacity="0.08" stroke="#63d9d1" stroke-width="3"/>
+      <polygon points="892,170 1130,486 892,486" fill="#ff7b72" fill-opacity="0.08" stroke="#ff7b72" stroke-width="3"/>
+    </g>
+    <path d="M892 170L1130 486M1130 170L892 170L892 486L1130 486L1130 170" fill="none" stroke="#f5f7ef" stroke-width="2"/>
+    <path d="M910 338H1112" stroke="#63d9d1" stroke-width="3" marker-end="url(#arrow)"/>
+    <path d="M1012 468V190" stroke="#7eb6ff" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="912" y="532" fill="#8fa199" font-size="13">Dual-ray winding in the fragment shader</text>
+  </g>
+
+  <rect x="64" y="575" width="1070" height="54" rx="4" fill="#17211d" stroke="#33463d"/>
+  <text x="600" y="608" text-anchor="middle" fill="#f5f7ef" font-family="Inter, ui-sans-serif, sans-serif" font-size="17" font-weight="700">The quad is raster geometry. The Bezier boundary remains analytic.</text>
+</svg>

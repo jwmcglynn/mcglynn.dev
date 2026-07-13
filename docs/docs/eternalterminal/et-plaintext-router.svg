@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+  <title id="title">EternalTerminal plaintext router authority</title>
+  <desc id="desc">Encrypted EternalTerminal traffic terminates at etserver, which exchanges plaintext terminal input and output with every attached user terminal.</desc>
+  <defs>
+    <marker id="arrow-dark" markerWidth="12" markerHeight="12" refX="10" refY="4" orient="auto-start-reverse" markerUnits="strokeWidth">
+      <path d="M0,0 L0,8 L11,4 z" class="arrow-dark"/>
+    </marker>
+    <style>
+      text { font-family: Inter, Arial, sans-serif; letter-spacing: 0; fill: #3e4650; }
+      .canvas { fill: #ffffff; }
+      .process { fill: #f1f2f4; stroke: #3e4650; stroke-width: 3.5; }
+      .router { fill: #dfe4ea; stroke: #3e4650; stroke-width: 3.5; }
+      .component { fill: #ffffff; stroke: #3e4650; stroke-width: 3.5; }
+      .boundary { fill: none; stroke: #9aa3af; stroke-width: 2; stroke-dasharray: 8 9; }
+      .edge-both { fill: none; stroke: #3e4650; stroke-width: 4; marker-start: url(#arrow-dark); marker-end: url(#arrow-dark); }
+      .arrow-dark { fill: #3e4650; }
+      .title { font-size: 29px; font-weight: 700; }
+      .domain { fill: #9aa3af; font-size: 23px; font-weight: 700; }
+      .process-label { font-size: 25px; }
+      .component-label { font-size: 21px; }
+      .edge-label { font-size: 18px; font-weight: 700; }
+      .note { font-size: 18px; font-weight: 700; }
+      .muted-note { fill: #6f7883; font-size: 17px; }
+    </style>
+  </defs>
+
+  <rect class="canvas" width="1200" height="675"/>
+  <text class="title" x="48" y="51">The router sees every attached terminal</text>
+
+  <g id="boundaries">
+    <text class="domain" x="200" y="96" text-anchor="middle">client</text>
+    <text class="domain" x="775" y="96" text-anchor="middle">server</text>
+    <path class="boundary" d="M392 69 V610"/>
+  </g>
+
+  <g id="processes">
+    <g id="et-client">
+      <rect class="process" x="45" y="220" width="300" height="245" rx="10"/>
+      <text class="process-label" x="195" y="268" text-anchor="middle">et</text>
+      <rect class="component" x="81" y="307" width="228" height="102" rx="8"/>
+      <text class="component-label" x="195" y="350" text-anchor="middle">TerminalClient</text>
+      <text class="muted-note" x="195" y="380" text-anchor="middle">interactive endpoint</text>
+    </g>
+
+    <g id="etserver-router">
+      <rect class="router" x="475" y="185" width="300" height="315" rx="10"/>
+      <text class="process-label" x="625" y="233" text-anchor="middle">etserver</text>
+      <rect class="component" x="511" y="281" width="228" height="100" rx="8"/>
+      <text class="component-label" x="625" y="340" text-anchor="middle">UserTerminalRouter</text>
+      <text class="note" x="625" y="429" text-anchor="middle">encryption terminates here</text>
+      <text class="muted-note" x="625" y="458" text-anchor="middle">plaintext read/write authority</text>
+    </g>
+
+    <g id="terminal-a">
+      <rect class="process" x="900" y="82" width="260" height="220" rx="10"/>
+      <text class="process-label" x="1030" y="127" text-anchor="middle">etterminal A</text>
+      <rect class="component" x="930" y="166" width="200" height="94" rx="8"/>
+      <text class="component-label" x="1030" y="205" text-anchor="middle">UserTerminalHandler</text>
+      <text class="muted-note" x="1030" y="234" text-anchor="middle">PTY and shell</text>
+    </g>
+
+    <g id="terminal-b">
+      <rect class="process" x="900" y="397" width="260" height="220" rx="10"/>
+      <text class="process-label" x="1030" y="442" text-anchor="middle">etterminal B</text>
+      <rect class="component" x="930" y="481" width="200" height="94" rx="8"/>
+      <text class="component-label" x="1030" y="520" text-anchor="middle">UserTerminalHandler</text>
+      <text class="muted-note" x="1030" y="549" text-anchor="middle">PTY and shell</text>
+    </g>
+  </g>
+
+  <g id="edges">
+    <path class="edge-both" d="M345 343 H475"/>
+    <path class="edge-both" d="M775 272 H835 V192 H900"/>
+    <path class="edge-both" d="M775 413 H835 V507 H900"/>
+  </g>
+
+  <g id="edge-labels">
+    <rect class="canvas" x="350" y="279" width="120" height="55"/>
+    <text class="edge-label" x="410" y="300" text-anchor="middle">encrypted ET</text>
+    <text class="edge-label" x="410" y="323" text-anchor="middle">packets</text>
+    <rect class="canvas" x="778" y="116" width="114" height="55"/>
+    <text class="edge-label" x="835" y="137" text-anchor="middle">plaintext</text>
+    <text class="edge-label" x="835" y="160" text-anchor="middle">terminal I/O</text>
+    <rect class="canvas" x="778" y="431" width="114" height="55"/>
+    <text class="edge-label" x="835" y="452" text-anchor="middle">plaintext</text>
+    <text class="edge-label" x="835" y="475" text-anchor="middle">terminal I/O</text>
+  </g>
+
+  <g id="annotation">
+    <text class="note" x="600" y="652" text-anchor="middle">Control of etserver means read/write access to every terminal stream handled by that router.</text>
+  </g>
+</svg>

@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+  <title id="title">Stronger endpoint-encrypted terminal architecture</title>
+  <desc id="desc">Terminal encryption keys stay at the interactive client and user-owned terminal endpoint while an untrusted reconnect broker stores and forwards opaque authenticated frames.</desc>
+  <defs>
+    <marker id="arrow-blue" markerWidth="12" markerHeight="12" refX="10" refY="4" orient="auto-start-reverse" markerUnits="strokeWidth">
+      <path d="M0,0 L0,8 L11,4 z" class="arrow-blue"/>
+    </marker>
+    <style>
+      text { font-family: Inter, Arial, sans-serif; letter-spacing: 0; fill: #3e4650; }
+      .canvas { fill: #ffffff; }
+      .process { fill: #f1f2f4; stroke: #3e4650; stroke-width: 3.5; }
+      .router { fill: #dfe4ea; stroke: #3e4650; stroke-width: 3.5; }
+      .component { fill: #ffffff; stroke: #3e4650; stroke-width: 3.5; }
+      .inactive { fill: #e2e5e9; stroke: #9aa3af; stroke-width: 3; }
+      .boundary { fill: none; stroke: #9aa3af; stroke-width: 2; stroke-dasharray: 8 9; }
+      .edge-both { fill: none; stroke: #1677ee; stroke-width: 4; marker-start: url(#arrow-blue); marker-end: url(#arrow-blue); }
+      .arrow-blue { fill: #1677ee; }
+      .title { font-size: 29px; font-weight: 700; }
+      .domain { fill: #9aa3af; font-size: 23px; font-weight: 700; }
+      .process-label { font-size: 25px; }
+      .component-label { font-size: 21px; }
+      .edge-label { fill: #1677ee; font-size: 18px; font-weight: 700; }
+      .note { font-size: 18px; font-weight: 700; }
+      .muted-note { fill: #6f7883; font-size: 17px; }
+      .inactive-label { fill: #9aa3af; font-size: 20px; }
+    </style>
+  </defs>
+
+  <rect class="canvas" width="1200" height="675"/>
+  <text class="title" x="48" y="51">A stronger boundary: endpoint encryption</text>
+
+  <g id="boundaries">
+    <text class="domain" x="200" y="96" text-anchor="middle">client</text>
+    <text class="domain" x="785" y="96" text-anchor="middle">server</text>
+    <path class="boundary" d="M402 69 V540"/>
+  </g>
+
+  <g id="processes">
+    <g id="interactive-endpoint">
+      <rect class="process" x="45" y="210" width="310" height="270" rx="10"/>
+      <text class="process-label" x="200" y="258" text-anchor="middle">interactive client</text>
+      <rect class="component" x="80" y="303" width="240" height="116" rx="8"/>
+      <text class="component-label" x="200" y="348" text-anchor="middle">terminal UI</text>
+      <text class="component-label" x="200" y="381" text-anchor="middle">session keys</text>
+    </g>
+
+    <g id="opaque-broker">
+      <rect class="router" x="470" y="155" width="300" height="385" rx="10"/>
+      <text class="process-label" x="620" y="203" text-anchor="middle">reconnect broker</text>
+      <rect class="component" x="506" y="251" width="228" height="105" rx="8"/>
+      <text class="component-label" x="620" y="295" text-anchor="middle">opaque replay</text>
+      <text class="component-label" x="620" y="327" text-anchor="middle">buffer</text>
+      <rect class="inactive" x="506" y="398" width="228" height="91" rx="8"/>
+      <text class="inactive-label" x="620" y="451" text-anchor="middle">terminal plaintext</text>
+      <path d="M512 479 L728 407" fill="none" stroke="#9aa3af" stroke-width="3"/>
+    </g>
+
+    <g id="terminal-endpoint">
+      <rect class="process" x="895" y="210" width="300" height="270" rx="10"/>
+      <text class="process-label" x="1045" y="258" text-anchor="middle">user-owned terminal</text>
+      <rect class="component" x="930" y="303" width="230" height="116" rx="8"/>
+      <text class="component-label" x="1045" y="348" text-anchor="middle">PTY and shell</text>
+      <text class="component-label" x="1045" y="381" text-anchor="middle">session keys</text>
+    </g>
+  </g>
+
+  <g id="edges">
+    <path class="edge-both" d="M355 361 H470"/>
+    <path class="edge-both" d="M770 361 H895"/>
+  </g>
+
+  <g id="edge-labels">
+    <rect class="canvas" x="360" y="299" width="105" height="55"/>
+    <text class="edge-label" x="412" y="320" text-anchor="middle">authenticated</text>
+    <text class="edge-label" x="412" y="343" text-anchor="middle">frames</text>
+    <rect class="canvas" x="775" y="299" width="115" height="55"/>
+    <text class="edge-label" x="832" y="320" text-anchor="middle">opaque</text>
+    <text class="edge-label" x="832" y="343" text-anchor="middle">ciphertext</text>
+  </g>
+
+  <g id="annotations">
+    <text class="muted-note" x="620" y="579" text-anchor="middle">The broker preserves order and replay state, but holds no terminal keys.</text>
+    <text class="note" x="620" y="631" text-anchor="middle">Only the interactive client and terminal-owning process can read or create valid terminal data.</text>
+  </g>
+</svg>

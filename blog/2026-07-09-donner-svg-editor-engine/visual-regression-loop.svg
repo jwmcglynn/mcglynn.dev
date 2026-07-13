@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+  <title id="title">Visual regression testing loop</title>
+  <desc id="desc">Reference and Donner-rendered vector images are compared pixel by pixel, producing a highlighted difference image that points back to the responsible engine stage.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#63d9d1"/>
+    </marker>
+    <radialGradient id="glow"><stop offset="0" stop-color="#7eb6ff" stop-opacity="0.7"/><stop offset="1" stop-color="#7eb6ff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1200" height="675" fill="#101713"/>
+  <path d="M0 104H1200" stroke="#2d3b34"/>
+  <text x="64" y="47" fill="#63d9d1" font-family="Inter, ui-sans-serif, sans-serif" font-size="16" font-weight="700">PIXELS ARE TEST OUTPUT</text>
+  <text x="64" y="79" fill="#f5f7ef" font-family="Inter, ui-sans-serif, sans-serif" font-size="28" font-weight="750">A passing parser can still draw the wrong image</text>
+
+  <g font-family="Inter, ui-sans-serif, sans-serif">
+    <text x="80" y="145" fill="#aebbb4" font-size="13" font-weight="700">REFERENCE</text>
+    <rect x="72" y="162" width="300" height="320" rx="4" fill="#111a17" stroke="#3b4b43"/>
+    <circle cx="222" cy="322" r="130" fill="url(#glow)"/>
+    <path d="M226 198L157 320H211L180 446L297 292H244L278 198Z" fill="#ffd166" stroke="#fff0ad" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M100 456H344" stroke="#52665c"/>
+    <text x="222" y="520" text-anchor="middle" fill="#8fa199" font-size="14">known-good golden</text>
+
+    <text x="450" y="145" fill="#aebbb4" font-size="13" font-weight="700">DONNER RENDER</text>
+    <rect x="442" y="162" width="300" height="320" rx="4" fill="#111a17" stroke="#3b4b43"/>
+    <circle cx="592" cy="322" r="130" fill="url(#glow)"/>
+    <path d="M596 198L527 320H581L550 446L667 298H614L648 198Z" fill="#ffd166" stroke="#fff0ad" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M470 456H714" stroke="#52665c"/>
+    <text x="592" y="520" text-anchor="middle" fill="#8fa199" font-size="14">same SVG, current engine</text>
+
+    <path d="M756 322H800" stroke="#63d9d1" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="762" y="304" fill="#63d9d1" font-size="12" font-weight="700">PIXEL DIFF</text>
+
+    <text x="838" y="145" fill="#aebbb4" font-size="13" font-weight="700">DIAGNOSTIC</text>
+    <rect x="830" y="162" width="300" height="320" rx="4" fill="#111a17" stroke="#3b4b43"/>
+    <path d="M984 198L915 320H969L938 446L1055 292H1002L1036 198Z" fill="#28352f" stroke="#52665c" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M1055 292L1002 292L969 320L938 446" fill="none" stroke="#ff5d73" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="1028" cy="294" r="54" fill="#ff5d73" fill-opacity="0.12" stroke="#ff5d73" stroke-width="2" stroke-dasharray="7 6"/>
+    <text x="980" y="520" text-anchor="middle" fill="#ff9f8f" font-size="14" font-weight="700">difference becomes evidence</text>
+  </g>
+
+  <path d="M980 558C980 626 216 626 216 558" fill="none" stroke="#ffd166" stroke-width="3" marker-end="url(#arrow)"/>
+  <g font-family="Inter, ui-sans-serif, sans-serif" font-size="13" font-weight="700">
+    <text x="384" y="613" fill="#ffd166">PARSER</text>
+    <text x="497" y="613" fill="#ffd166">STYLE</text>
+    <text x="595" y="613" fill="#ffd166">LAYOUT</text>
+    <text x="712" y="613" fill="#ffd166">COMPOSITOR</text>
+  </g>
+</svg>

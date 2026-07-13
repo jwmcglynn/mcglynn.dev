@@ -1,7 +1,10 @@
 ---
 title: Coordinate systems
-last_update:
-  date: 2018-03-01
+route: /docs/coordinate-systems
+kind: doc
+summary: Orthonormal bases, transform naming, handedness, and practical matrix conventions.
+updated: 2018-03-01
+order: 10
 ---
 
 With the rise of AR and VR, understanding coordinate systems and the transforms between them is becoming more important than ever.  However, each 3D library has it's own conventions, so context switching between them is difficult, so I decided to write this series to improve my understanding, provide a future reference, and to help others in the process.
@@ -152,7 +155,7 @@ For HoloLens we often dealt with complex transform chains, and to keep track of 
 mat4 projFromModel = projFromView * viewFromWorld * worldFromModel;
 ```
 
-Given no context, the source and target of each transform is immediately obvious, as well as the ordering and validity of each transform.  It's valid to multiply <code>projFrom**View** * **view**FromWorld</code>, but not any other combination.
+Given no context, the source and target of each transform is immediately obvious, as well as the ordering and validity of each transform. It is valid to multiply `projFromView * viewFromWorld`, but not any other combination.
 
 See more details in Sebastian's blog post: [Naming Convention for Matrix Math](https://www.sebastiansylvan.com/post/matrix_naming_convention/).
 

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+  <title id="title">Untrusted SVG processing pipeline</title>
+  <desc id="desc">Untrusted SVG bytes pass through explicit input limits, layered parsers, document and resource checks, and a renderer snapshot. Invalid input exits through structured diagnostics, while fuzzing continuously exercises each boundary.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#63d9d1"/>
+    </marker>
+    <marker id="reject" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#ff7b72"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="675" fill="#101713"/>
+  <path d="M0 104H1200" stroke="#2d3b34"/>
+  <text x="64" y="47" fill="#63d9d1" font-family="Inter, ui-sans-serif, sans-serif" font-size="16" font-weight="700">SVG IS AN INPUT FORMAT</text>
+  <text x="64" y="79" fill="#f5f7ef" font-family="Inter, ui-sans-serif, sans-serif" font-size="28" font-weight="750">Every boundary must reject malformed state explicitly</text>
+
+  <g font-family="Inter, ui-sans-serif, sans-serif">
+    <path d="M60 300L114 206L168 300Z" fill="#3b2024" stroke="#ff7b72" stroke-width="3"/>
+    <text x="114" y="267" text-anchor="middle" fill="#ffb1aa" font-size="30" font-weight="800">!</text>
+    <text x="114" y="330" text-anchor="middle" fill="#f5f7ef" font-size="15" font-weight="700">UNTRUSTED</text>
+    <text x="114" y="351" text-anchor="middle" fill="#8fa199" font-size="13">XML + CSS + paths</text>
+
+    <path d="M180 278H225" stroke="#63d9d1" stroke-width="3" marker-end="url(#arrow)"/>
+
+    <rect x="236" y="190" width="180" height="176" rx="4" fill="#111c18" stroke="#3b4b43"/>
+    <text x="260" y="222" fill="#63d9d1" font-size="13" font-weight="700">01  LIMIT</text>
+    <text x="260" y="258" fill="#f5f7ef" font-size="18" font-weight="700">Bytes and work</text>
+    <path d="M260 284H390" stroke="#33463d"/>
+    <text x="260" y="313" fill="#aebbb4" font-size="14">bounded traversal</text>
+    <text x="260" y="339" fill="#aebbb4" font-size="14">resource budgets</text>
+
+    <path d="M426 278H458" stroke="#63d9d1" stroke-width="3" marker-end="url(#arrow)"/>
+
+    <rect x="468" y="190" width="180" height="176" rx="4" fill="#111c18" stroke="#3b4b43"/>
+    <text x="492" y="222" fill="#7eb6ff" font-size="13" font-weight="700">02  PARSE</text>
+    <text x="492" y="258" fill="#f5f7ef" font-size="18" font-weight="700">Layered syntax</text>
+    <path d="M492 284H622" stroke="#33463d"/>
+    <text x="492" y="313" fill="#aebbb4" font-size="14">XML, CSS, values</text>
+    <text x="492" y="339" fill="#aebbb4" font-size="14">location diagnostics</text>
+
+    <path d="M658 278H690" stroke="#63d9d1" stroke-width="3" marker-end="url(#arrow)"/>
+
+    <rect x="700" y="190" width="180" height="176" rx="4" fill="#111c18" stroke="#3b4b43"/>
+    <text x="724" y="222" fill="#ffd166" font-size="13" font-weight="700">03  RESOLVE</text>
+    <text x="724" y="258" fill="#f5f7ef" font-size="18" font-weight="700">DOM + resources</text>
+    <path d="M724 284H854" stroke="#33463d"/>
+    <text x="724" y="313" fill="#aebbb4" font-size="14">typed state</text>
+    <text x="724" y="339" fill="#aebbb4" font-size="14">reference checks</text>
+
+    <path d="M890 278H922" stroke="#63d9d1" stroke-width="3" marker-end="url(#arrow)"/>
+
+    <rect x="932" y="190" width="204" height="176" rx="4" fill="#15241e" stroke="#63d9d1"/>
+    <text x="956" y="222" fill="#63d9d1" font-size="13" font-weight="700">04  RENDER</text>
+    <text x="956" y="258" fill="#f5f7ef" font-size="18" font-weight="700">Captured state</text>
+    <path d="M956 284H1110" stroke="#33463d"/>
+    <text x="956" y="313" fill="#aebbb4" font-size="14">explicit results</text>
+    <text x="956" y="339" fill="#aebbb4" font-size="14">backend facade</text>
+
+    <path d="M558 376V432H416" fill="none" stroke="#ff7b72" stroke-width="3" marker-end="url(#reject)"/>
+    <path d="M790 376V432H632" fill="none" stroke="#ff7b72" stroke-width="3" marker-end="url(#reject)"/>
+    <rect x="236" y="414" width="180" height="62" rx="4" fill="#3b2024" stroke="#ff7b72"/>
+    <text x="326" y="441" text-anchor="middle" fill="#ffb1aa" font-size="14" font-weight="700">REJECT</text>
+    <text x="326" y="462" text-anchor="middle" fill="#f5f7ef" font-size="13">structured diagnostic</text>
+
+    <rect x="236" y="530" width="900" height="70" rx="4" fill="#17211d" stroke="#3b4b43"/>
+    <text x="268" y="560" fill="#ff9f8f" font-size="14" font-weight="700">24 FUZZERS</text>
+    <text x="268" y="585" fill="#aebbb4" font-size="14">Mutate bytes, replay regressions, and keep parser, style, and text boundaries under pressure.</text>
+    <path d="M1096 530C1070 486 1004 480 982 512" fill="none" stroke="#ffd166" stroke-width="3" marker-end="url(#arrow)"/>
+  </g>
+</svg>

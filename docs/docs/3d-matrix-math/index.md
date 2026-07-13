@@ -1,8 +1,10 @@
 ---
 title: Matrix math for 3d graphics
-sidebar_position: 2
-last_update:
-  date: 2017-11-01
+route: /docs/3d-matrix-math
+kind: doc
+summary: A reference for affine matrices, storage conventions, handedness, and transform composition.
+updated: 2017-11-01
+order: 20
 ---
 
 This document focuses on 3D affine transformation matrices, which take the form of a 4x4 matrix:

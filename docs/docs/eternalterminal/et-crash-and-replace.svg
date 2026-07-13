@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+  <title id="title">Historical EternalTerminal crash-and-replace sequence</title>
+  <desc id="desc">A local attacker crashes or restarts etserver, wins the race for its world-writable temporary IPC path, and replaces the router before future clients connect.</desc>
+  <defs>
+    <marker id="arrow-dark" markerWidth="12" markerHeight="12" refX="10" refY="4" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,8 L11,4 z" class="arrow-dark"/>
+    </marker>
+    <style>
+      text { font-family: Inter, Arial, sans-serif; letter-spacing: 0; fill: #3e4650; }
+      .canvas { fill: #ffffff; }
+      .process { fill: #f1f2f4; stroke: #3e4650; stroke-width: 3.5; }
+      .router { fill: #dfe4ea; stroke: #3e4650; stroke-width: 3.5; }
+      .component { fill: #ffffff; stroke: #3e4650; stroke-width: 3.5; }
+      .inactive { fill: #e2e5e9; stroke: #9aa3af; stroke-width: 3; }
+      .boundary { fill: none; stroke: #9aa3af; stroke-width: 2; stroke-dasharray: 8 9; }
+      .edge { fill: none; stroke: #3e4650; stroke-width: 4; marker-end: url(#arrow-dark); }
+      .arrow-dark { fill: #3e4650; }
+      .title { font-size: 29px; font-weight: 700; }
+      .domain { fill: #9aa3af; font-size: 23px; font-weight: 700; }
+      .process-label { font-size: 25px; }
+      .component-label { font-size: 22px; }
+      .edge-label { font-size: 18px; font-weight: 700; }
+      .muted { fill: #9aa3af; }
+      .note { font-size: 18px; font-weight: 700; }
+    </style>
+  </defs>
+
+  <rect class="canvas" width="1200" height="675"/>
+  <text class="title" x="48" y="51">Historical CVE-2022-24951: crash and replace</text>
+  <text class="domain" x="1070" y="20" text-anchor="middle">found by Meta Red Team</text>
+  <text class="domain" x="1070" y="46" text-anchor="middle">fixed by Jeff McGlynn</text>
+  <text class="domain" x="1070" y="72" text-anchor="middle">before public disclosure</text>
+
+  <g id="boundaries">
+    <text class="domain" x="185" y="100" text-anchor="middle">local attacker</text>
+    <text class="domain" x="765" y="100" text-anchor="middle">server</text>
+    <path class="boundary" d="M365 72 V606"/>
+  </g>
+
+  <g id="processes">
+    <g id="attacker-process">
+      <rect class="process" x="45" y="190" width="280" height="250" rx="10"/>
+      <text class="process-label" x="185" y="237" text-anchor="middle">attacker process</text>
+      <rect class="component" x="78" y="281" width="214" height="103" rx="8"/>
+      <text class="component-label" x="185" y="325" text-anchor="middle">unprivileged</text>
+      <text class="component-label" x="185" y="354" text-anchor="middle">local user</text>
+    </g>
+
+    <g id="real-service">
+      <rect class="process" x="440" y="125" width="285" height="190" rx="10"/>
+      <text class="process-label" x="582" y="170" text-anchor="middle">systemd service</text>
+      <rect class="inactive" x="478" y="203" width="209" height="75" rx="8"/>
+      <text class="component-label muted" x="582" y="250" text-anchor="middle">etserver</text>
+      <path d="M483 271 L682 210" fill="none" stroke="#9aa3af" stroke-width="3"/>
+    </g>
+
+    <g id="ipc-path">
+      <rect class="process" x="440" y="395" width="285" height="190" rx="10"/>
+      <text class="process-label" x="582" y="440" text-anchor="middle">world-writable /tmp</text>
+      <rect class="component" x="466" y="474" width="233" height="77" rx="8"/>
+      <text class="component-label" x="582" y="506" text-anchor="middle">etserver.idpasskey</text>
+      <text class="component-label" x="582" y="535" text-anchor="middle">.fifo</text>
+    </g>
+
+    <g id="replacement-router">
+      <rect class="router" x="855" y="210" width="300" height="305" rx="10"/>
+      <text class="process-label" x="1005" y="257" text-anchor="middle">replacement router</text>
+      <rect class="component" x="891" y="294" width="228" height="80" rx="8"/>
+      <text class="component-label" x="1005" y="344" text-anchor="middle">fake etserver</text>
+      <rect class="component" x="891" y="402" width="228" height="76" rx="8"/>
+      <text class="component-label" x="1005" y="435" text-anchor="middle">future ET clients</text>
+      <text class="component-label" x="1005" y="463" text-anchor="middle">attach here</text>
+    </g>
+  </g>
+
+  <g id="edges">
+    <path class="edge" d="M325 252 H440"/>
+    <path class="edge" d="M325 360 H390 V512 H440"/>
+    <path class="edge" d="M582 315 V395"/>
+    <path class="edge" d="M725 512 H790 V362 H855"/>
+  </g>
+
+  <g id="edge-labels">
+    <rect class="canvas" x="329" y="217" width="137" height="27"/>
+    <text class="edge-label" x="397" y="237" text-anchor="middle">1. Crash/restart</text>
+    <rect class="canvas" x="304" y="430" width="142" height="52"/>
+    <text class="edge-label" x="375" y="451" text-anchor="middle">2. Win the</text>
+    <text class="edge-label" x="375" y="474" text-anchor="middle">path race</text>
+    <rect class="canvas" x="596" y="341" width="132" height="28"/>
+    <text class="edge-label" x="662" y="362" text-anchor="middle">unlink, then bind</text>
+    <rect class="canvas" x="744" y="402" width="128" height="52"/>
+    <text class="edge-label" x="808" y="423" text-anchor="middle">3. Claim the</text>
+    <text class="edge-label" x="808" y="446" text-anchor="middle">expected path</text>
+  </g>
+
+  <g id="annotation">
+    <text class="note" x="600" y="638" text-anchor="middle">The real router stays down while an attacker-controlled router receives later connections.</text>
+  </g>
+</svg>

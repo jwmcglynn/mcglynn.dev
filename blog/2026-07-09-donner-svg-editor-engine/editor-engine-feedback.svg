@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+  <title id="title">Donner editor and engine feedback loop</title>
+  <desc id="desc">User interaction creates semantic commands that update the SVG DOM and source, drive an asynchronous renderer and compositor, and return pixels plus selection state to the editor.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#63d9d1"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="675" fill="#101713"/>
+  <path d="M0 104H1200" stroke="#2d3b34"/>
+  <text x="64" y="47" fill="#63d9d1" font-family="Inter, ui-sans-serif, sans-serif" font-size="16" font-weight="700">THE EDITOR IS THE ENGINE'S HARDEST CLIENT</text>
+  <text x="64" y="79" fill="#f5f7ef" font-family="Inter, ui-sans-serif, sans-serif" font-size="28" font-weight="750">Every interaction closes the loop</text>
+
+  <circle cx="600" cy="350" r="112" fill="#15241e" stroke="#ffd166" stroke-width="3"/>
+  <path d="M600 282L565 344H592L576 408L634 331H608L625 282Z" fill="#ffd166" stroke="#fff0ad" stroke-width="3"/>
+  <text x="600" y="441" text-anchor="middle" fill="#f5f7ef" font-family="Inter, ui-sans-serif, sans-serif" font-size="15" font-weight="700">ONE SVG DOCUMENT</text>
+
+  <g font-family="Inter, ui-sans-serif, sans-serif">
+    <rect x="92" y="174" width="242" height="126" rx="4" fill="#111c18" stroke="#63d9d1"/>
+    <text x="116" y="207" fill="#63d9d1" font-size="13" font-weight="700">INTERACTION</text>
+    <text x="116" y="242" fill="#f5f7ef" font-size="19" font-weight="700">Select, draw, transform</text>
+    <text x="116" y="270" fill="#8fa199" font-size="14">canvas + source input</text>
+
+    <rect x="866" y="174" width="242" height="126" rx="4" fill="#111c18" stroke="#7eb6ff"/>
+    <text x="890" y="207" fill="#7eb6ff" font-size="13" font-weight="700">SEMANTIC COMMANDS</text>
+    <text x="890" y="242" fill="#f5f7ef" font-size="19" font-weight="700">Queue and coalesce</text>
+    <text x="890" y="270" fill="#8fa199" font-size="14">ordered document writes</text>
+
+    <rect x="866" y="450" width="242" height="126" rx="4" fill="#111c18" stroke="#ff7b72"/>
+    <text x="890" y="483" fill="#ff9f8f" font-size="13" font-weight="700">ASYNC RENDER</text>
+    <text x="890" y="518" fill="#f5f7ef" font-size="19" font-weight="700">Snapshot and compose</text>
+    <text x="890" y="546" fill="#8fa199" font-size="14">Geode or tiny-skia</text>
+
+    <rect x="92" y="450" width="242" height="126" rx="4" fill="#111c18" stroke="#ffd166"/>
+    <text x="116" y="483" fill="#ffd166" font-size="13" font-weight="700">PRESENTATION</text>
+    <text x="116" y="518" fill="#f5f7ef" font-size="19" font-weight="700">Pixels plus chrome</text>
+    <text x="116" y="546" fill="#8fa199" font-size="14">layers, handles, Inspector</text>
+  </g>
+
+  <path d="M344 220C540 125 710 125 852 220" fill="none" stroke="#63d9d1" stroke-width="4" marker-end="url(#arrow)"/>
+  <path d="M996 314V436" fill="none" stroke="#63d9d1" stroke-width="4" marker-end="url(#arrow)"/>
+  <path d="M856 532C688 628 504 628 344 532" fill="none" stroke="#63d9d1" stroke-width="4" marker-end="url(#arrow)"/>
+  <path d="M204 436V314" fill="none" stroke="#63d9d1" stroke-width="4" marker-end="url(#arrow)"/>
+
+  <g fill="#aebbb4" font-family="Inter, ui-sans-serif, sans-serif" font-size="13" font-weight="700">
+    <text x="520" y="154">INTENT, NOT PIXELS</text>
+    <text x="1011" y="380">FLUSH</text>
+    <text x="519" y="628">FRAME + SELECTION STATE</text>
+    <text x="116" y="380">NEXT INPUT</text>
+  </g>
+</svg>

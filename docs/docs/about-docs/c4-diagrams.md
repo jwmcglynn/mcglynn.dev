@@ -1,60 +1,15 @@
-# C4 Diagrams
+---
+title: C4 diagrams
+route: /docs/about-docs/c4-diagrams
+kind: doc
+summary: A compact text model for describing software architecture diagrams.
+order: 40
+---
 
-import {C4Diagram, C4Box, Connection} from '@site/src/components/arch_diagram';
+An earlier version of this site had basic support for [C4 model](https://c4model.com/) diagrams through custom React components. A diagram was assembled from boxes and connections, then rendered as SVG.
 
-This site has basic support for [C4 model](https://c4model.com/) diagrams, using a custom React-based component model. For example, this diagram:
+The component model worked, but mixed presentation code into the document. The more useful idea was a compact text format that kept the architecture description readable on its own:
 
-<C4Diagram>
-  <C4Box title="Library user" type="Person">
-    An app with the library integrated.
-  </C4Box>
-  <C4Box title="Drawing library" type="Software System" y="300">
-    Parses input files, exposes the document model, and computes a rendering tree.
-  </C4Box>
-  <Connection from="Library user" to="Drawing library">
-    Uses the API to load image files and render them
-  </Connection>
-  <C4Box title="Rendering backend" type="Software System" x="400" y="300" existing="true">
-    Takes draw commands and renders the final image.
-  </C4Box>
-  <Connection from="Drawing library" to="Rendering backend">
-    Dispatches draw calls
-  </Connection>
-  <Connection from="Rendering backend" to="Library user">
-    Produces rendered image buffer
-  </Connection>
-</C4Diagram>
-
-Generated using the following source code:
-
-```jsx
-<C4Diagram>
-  <C4Box title="Library user" type="Person">
-    An app with the library integrated.
-  </C4Box>
-  <C4Box title="Drawing library" type="Software System" y="300">
-    Parses input files, exposes the document model, and computes a rendering tree.
-  </C4Box>
-  <Connection from="Library user" to="Drawing library">
-    Uses the API to load image files and render them
-  </Connection>
-  <C4Box title="Rendering backend" type="Software System" x="400" y="300" existing="true">
-    Takes draw commands and renders the final image.
-  </C4Box>
-  <Connection from="Drawing library" to="Rendering backend">
-    Dispatches draw calls
-  </Connection>
-  <Connection from="Rendering backend" to="Library user">
-    Produces rendered image buffer
-  </Connection>
-</C4Diagram>
-```
-
-## Ideal syntax
-
-Ideally, this component-based model should be simplified with a Markdown plugin, for example like with <code>```mermaid</code> code blocks. For example, this should be possible:
-
-````
 ```c4
 Library user
 - Person
@@ -71,4 +26,15 @@ Rendering backend [external]
 - Takes draw commands and renders the final image.
 -> Library user: Produces rendered image buffer
 ```
-````
+
+That source contains the domain facts without depending on a particular renderer. A future diagram tool can parse the blocks, assign stable identifiers, compute layout, and emit SVG while the Markdown stays portable.
+
+## Design constraints
+
+- Diagram source should remain understandable as plain text.
+- Node names should be stable identifiers unless an explicit ID is supplied.
+- Connections should refer to declared nodes and fail the build when they do not.
+- Layout hints should be optional. The renderer should produce a useful default.
+- Generated SVG should include accessible labels and descriptions.
+
+The current site keeps diagrams as static images. That is less dynamic, but it also keeps the Markdown generator focused on document structure instead of growing a second layout engine inside it.

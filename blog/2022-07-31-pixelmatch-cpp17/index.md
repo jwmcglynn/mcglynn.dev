@@ -1,6 +1,9 @@
 ---
 title: C++ implementation of the pixelmatch library
-authors: [jwmcglynn]
+route: /2022/07/31/pixelmatch-cpp17
+kind: post
+date: 2022-07-31
+summary: A C++17 port of pixelmatch with full test coverage and fuzz testing.
 ---
 
 I wanted a simple way to do image comparisons on one of my other projects, so I ported the [pixelmatch](https://github.com/mapbox/pixelmatch) library to C++17.
