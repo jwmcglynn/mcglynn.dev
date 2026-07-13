@@ -1,283 +1,246 @@
 ---
-title: Matrix math for 3d graphics
+title: Matrix math for 3D graphics
 route: /docs/3d-matrix-math
 kind: doc
-summary: A reference for affine matrices, storage conventions, handedness, and transform composition.
-updated: 2017-11-01
+summary: A convention-first reference for affine transforms, vector orientation, storage layout, handedness, and composition.
+updated: 2026-07-12
 order: 20
 ---
 
-This document focuses on 3D affine transformation matrices, which take the form of a 4x4 matrix:
+Matrix discussions become confusing when algebra, memory layout, coordinate-system handedness, and API notation are treated as one choice. They are separate choices. State each one before reading or writing a transform.
+
+## Conventions used here
+
+Unless a section says otherwise, this note uses:
+
+- four-component column vectors;
+- vectors transformed as $$\mathbf{v}' = \mathbf{M}\mathbf{v}$$;
+- zero-based element notation $$m_{row,column}$$; and
+- a right-handed basis for geometric examples.
+
+The equations do not prescribe an in-memory layout. A program may store the same mathematical matrix in row-major or column-major order as long as indexing, upload, and multiplication agree.
+
+## A 4 by 4 affine transform
+
+With the column-vector convention, a 3D affine transform is:
 
 $$
-\begin{Bmatrix}
-c_{00} & c_{01} & c_{02} & c_{02} \\
-c_{10} & c_{11} & c_{12} & c_{12} \\
-c_{20} & c_{21} & c_{22} & c_{22} \\
-c_{30} & c_{31} & c_{32} & c_{32}
-\end{Bmatrix}
-$$
-
-$$\large{C}_{\normalsize{\text{row}\enspace\text{column}}}$$ is the element at the given row and column index (0-based).
-
-A standard affine matrix, represented in column-major form, it looks like this:
-
-$$
+\mathbf{M} =
 \begin{bmatrix}
-\color{red}{\hat{x}_0} & \color{green}{\hat{y}_0} & \color{blue}{\hat{z}_0} & \mathbf{t}_x \\
-\color{red}{\hat{x}_1} & \color{green}{\hat{y}_1} & \color{blue}{\hat{z}_1} & \mathbf{t}_y \\
-\color{red}{\hat{x}_2} & \color{green}{\hat{y}_2} & \color{blue}{\hat{z}_2} & \mathbf{t}_z \\
-0            &  0           & 0       & 1
+r_{00} & r_{01} & r_{02} & t_x \\
+r_{10} & r_{11} & r_{12} & t_y \\
+r_{20} & r_{21} & r_{22} & t_z \\
+0 & 0 & 0 & 1
 \end{bmatrix}
-$$
-
-Where $$\color{red}{\hat{x}}$$, $$\color{green}{\hat{y}}$$ and $$\color{blue}{\hat{z}}$$ are their respective axes, such as $$\color{red}{\hat{\imath}}$$, $$\color{green}{\hat{\jmath}}$$ and $$\color{blue}{\hat{k}}$$ in the case of an identity matrix, and $$\mathbf{t}$$ represents the translation.
-
----
-
-## Column-Major and Row-Major
-
-Column-major and row-major is the most important property, because it determines both how the matrix is read and how operations on it are performed.
-
-### Column-Major
-
-Column major matrices use column-vectors, and the matrix is composed of three column-vector bases.  A column-vector takes the form:
-
-$$
-\hat{a} = \begin{bmatrix}x \\ y \\ z \\ w\end{bmatrix}
-$$
-
-This is a four-component vector because affine transformations use homogeneous coordinates, which require a forth $$w$$ component (typically set to 1).
-
-The columns of the matrix represent the bases (or axes) of the coordinate system, and the translation values are stored in the $$c_{03}$$, $$c_{13}$$, $$c_{23}$$ elements.
-
-$$
+=
 \begin{bmatrix}
-\color{red}{\hat{x}_0} & \color{green}{\hat{y}_0} & \color{blue}{\hat{z}_0} & \mathbf{t}_x \\
-\color{red}{\hat{x}_1} & \color{green}{\hat{y}_1} & \color{blue}{\hat{z}_1} & \mathbf{t}_y \\
-\color{red}{\hat{x}_2} & \color{green}{\hat{y}_2} & \color{blue}{\hat{z}_2} & \mathbf{t}_z \\
-0            &  0           & 0       & 1
-\end{bmatrix}
+\mathbf{R} & \mathbf{t} \\
+\mathbf{0}^{T} & 1
+\end{bmatrix}.
 $$
 
-Vectors are right- or post-multiplied to matrices:
+The upper-left $$3 \times 3$$ block contains the linear transform. The rightmost column contains translation. A position uses homogeneous coordinate $$w=1$$, so translation applies. A direction uses $$w=0$$, so translation does not apply.
 
 $$
-\begin{bmatrix}
-\color{red}{\hat{x}_0} & \color{green}{\hat{y}_0} & \color{blue}{\hat{z}_0} & \mathbf{t}_x \\
-\color{red}{\hat{x}_1} & \color{green}{\hat{y}_1} & \color{blue}{\hat{z}_1} & \mathbf{t}_y \\
-\color{red}{\hat{x}_2} & \color{green}{\hat{y}_2} & \color{blue}{\hat{z}_2} & \mathbf{t}_z \\
-0            &  0           & 0       & 1
-\end{bmatrix}
-\begin{bmatrix}x \\ y \\ z \\ 1\end{bmatrix}
+\begin{bmatrix}\mathbf{p}' \\ 1\end{bmatrix}
+=
+\mathbf{M}
+\begin{bmatrix}\mathbf{p} \\ 1\end{bmatrix},
+\qquad
+\begin{bmatrix}\mathbf{d}' \\ 0\end{bmatrix}
+=
+\mathbf{M}
+\begin{bmatrix}\mathbf{d} \\ 0\end{bmatrix}.
 $$
 
-$$
-\mathbf{v}' = \mathbf{M}\mathbf{v}
-$$
+## Vector convention is not storage layout
 
-Matrix multiplication call order is the reverse of the order the transforms are applied, reading from right-to-left: "take $$\mathbf{P}$$, transform by $$\mathbf{T}$$, transform by $$\mathbf{R_z}$$, transform by $$\mathbf{R_y}$$" is written as:
+Two independent questions often share the words "row" and "column":
 
-$$
-\mathbf{P'} = \mathbf{R_y} \mathbf{R_z} \mathbf{T} \mathbf{P}
-$$
+1. Does the algebra use column vectors on the right or row vectors on the left?
+2. Are consecutive values in memory taken from a matrix row or a matrix column?
 
-### Row-Major
+The first question changes how equations and composition are written. The second changes only the mapping from two-dimensional indices to a linear array.
 
-The primary properties of row-major matrices are the opposite of column-major matrices.
-
-They use row-vectors:
-
-$$
-\hat{a} = \begin{bmatrix}x & y & z & w\end{bmatrix}
-$$
-
-
-The rows of the matrix represent the bases (or axes), and the translation values are stored in $$c_{30}$$, $$c_{31}$$ and $$c_{32}$$.
-
-$$
-\begin{bmatrix}
-\color{red}{\hat{x}_0}   & \color{red}{\hat{x}_1}   & \color{red}{\hat{x}_2}   & 0 \\
-\color{green}{\hat{y}_0} & \color{green}{\hat{y}_1} & \color{green}{\hat{y}_2} & 0 \\
-\color{blue}{\hat{z}_0}  & \color{blue}{\hat{z}_1}  & \color{blue}{\hat{z}_2}  & 0\\
-T_x            &  T_y           & T_z       & 1
-\end{bmatrix}
-$$
-
-Vectors are left- or pre-multiplied to matrices:
-
-$$
-\begin{bmatrix}x & y & z & 1\end{bmatrix}
-\begin{bmatrix}
-\color{red}{\hat{x}_0}   & \color{red}{\hat{x}_1}   & \color{red}{\hat{x}_2}   & 0 \\
-\color{green}{\hat{y}_0} & \color{green}{\hat{y}_1} & \color{green}{\hat{y}_2} & 0 \\
-\color{blue}{\hat{z}_0}  & \color{blue}{\hat{z}_1}  & \color{blue}{\hat{z}_2}  & 0\\
-T_x            &  T_y           & T_z       & 1
-\end{bmatrix}
-$$
-
-$$
-\mathbf{v}' = \mathbf{v}\mathbf{M}
-$$
-
-Matrix multiplication call order and the order the transforms are applied is the same, reading from left-to-right: "take $$\mathbf{P}$$, transform by $$\mathbf{T}$$, transform by $$\mathbf{R_z}$$, transform by $$\mathbf{R_y}$$" is written as:
-
-$$
-\mathbf{P'} = \mathbf{P} \mathbf{T} \mathbf{R_z} \mathbf{R_y}
-$$
-
-C-based languages access arrays in row-major order:
+For a four-column matrix stored in row-major order:
 
 ```cpp
-const float M[4][4] = {
-    {  0,  1,  2,  3 },
-    {  4,  5,  6,  7 },
-    {  8,  9, 10, 11 },
-    { 12, 13, 14, 15 },
-};
-
-// Accessed as M[row][column].
-EXPECT_EQ(0, M[0][0]);
-EXPECT_EQ(1, M[0][1]);
-EXPECT_EQ(4, M[1][0]);
-
-// In-memory, the array is laid out like so:
-// { 0, 1, 2, 3, 4, 5, 6, 7, ... }
-
-// So to calculate the position in memory, C-based languages perform:
-const float* M_ptr = M;
-float getValue(size_t row, size_t column) {
-    return M_ptr[row * 4 + column];
-}
-
-EXPECT_EQ(M[0][0], getValue(0, 0));
-EXPECT_EQ(M[0][1], getValue(0, 1));
-EXPECT_EQ(M[1][0], getValue(1, 0));
+offset = row * 4 + column;
 ```
 
----
+For the same matrix stored in column-major order:
 
-## Left Handed vs. Right Handed
+```cpp
+offset = column * 4 + row;
+```
 
-For left-handed vs. right-handed, a picture is worth a thousand words.  For a given coordinate system, orient the thumb along the positive X-axis, the index finger along the positive Y-axis, and the middle finger along the positive Z-axis.  If it's possible to do this with the right hand, the coordinate system is right-handed, and vise-versa.
+Neither formula tells you whether the program computes `M * v` or `v * M`.
 
-![Left vs. Right Handed Coordinates Diagram](3D_Cartesian_Coodinate_Handedness.jpg)
+## Column-vector algebra
 
-*Image credit: [Primalshell](https://commons.wikimedia.org/wiki/File:3D_Cartesian_Coodinate_Handedness.jpg)*
-
-Left-handed or right-handed coordinate systems determine how the axes relate to each other, specifically for the Z-axis compared to X and Y. There are multiple orientations that are valid for each rule, and sometimes it's difficult to orient the hand to align, but the rule still holds true for each orientation.
-
-To determine if a given coordinate system is left-handed or right-handed, the cross product can be used.
-
-For right-handed coordinate systems, the cross product of $$\hat{\imath}$$ and $$\hat{\jmath}$$ bases yield $$\hat{k}$$.  The cross product is natually right-handed:
+Column vectors are written vertically and transformed on the right:
 
 $$
-\hat{\imath} \times \hat{\jmath} = \hat{k}
+\mathbf{v}' = \mathbf{M}\mathbf{v}.
 $$
 
-For left-handed coordinate systems, the z-axis is negated:
+If a point moves from model to world, then world to view, then view to projection, composition reads right to left:
 
 $$
-\hat{\imath} \times \hat{\jmath} = -\hat{k}
+\mathbf{p}_{projection}
+=
+\mathbf{P}_{projection \leftarrow view}
+\mathbf{V}_{view \leftarrow world}
+\mathbf{M}_{world \leftarrow model}
+\mathbf{p}_{model}.
 $$
 
-### Handedness and Rotations
+In code:
 
-Handedness also changes rotations around an axis.  For an observer looking at the axis that is rotating, as if you are looking at your hand along the axis that is rotating (For Z-axis rotations, looking towards your middle finger), positive rotations are:
+```cpp
+mat4 projectionFromModel =
+    projectionFromView * viewFromWorld * worldFromModel;
+vec4 projected = projectionFromModel * modelPoint;
+```
 
-|   Right-Handed    | Left-Handed |
-|-------------------|-------------|
-| Counter-clockwise |  Clockwise  |
+The adjacent coordinate-space names act like units: `viewFromWorld * worldFromModel` composes, while `worldFromModel * projectionFromView` does not describe a meaningful chain.
 
-![Handedness and rotations diagram](fkhfmiif1pzumcxr.png)
+## Row-vector algebra
 
-*Image credit: [mufnull](https://stackoverflow.com/a/31213198)*
+Row-vector algebra writes the vector on the left:
 
-This means that for the standard 2D coordinate system is actually right-handed, with a virtual Z-axis extended out from the paper.
+$$
+\mathbf{v}' = \mathbf{v}\mathbf{M}.
+$$
 
----
-## Other Differences
+The equivalent affine matrix is the transpose of the column-vector form:
 
-### Y-Up vs. Z-Up
+$$
+\mathbf{M}_{row} =
+\begin{bmatrix}
+\mathbf{R}^{T} & \mathbf{0} \\
+\mathbf{t}^{T} & 1
+\end{bmatrix}.
+$$
 
-* Why the difference?  It depends on the 3D library's use case and how it perceives the world.
-* Imagine each method starts in 2D, and the Z-axis is grafted onto it.
-* With +Y up, the 2D graph is placed on a monitor, with +X to the right, and depth is added by going into the monitor.
-* With +Z up, the XY coordinates are placed horizontally, like a piece of graph paper on the table, and Z changes the altitude.
+Composition then reads left to right:
 
+```cpp
+mat4 modelToProjection =
+    modelToWorld * worldToView * viewToProjection;
+vec4 projected = modelPoint * modelToProjection;
+```
 
-## Who Uses What?
+Transposing every matrix and reversing the multiplication side produces the same geometric transform. Problems arise when code copies a matrix from one convention into another without the corresponding transpose or order change.
 
-Here is a table which lists the default properties of matrices and coordinate systems for various libraries.  Note that for handedness it may be possible to use either, but the default is listed below.
+## Composition order
 
-|              | OpenGL                   | DirectX     | Unity        | Unreal      |
-|-------------:|--------------------------|-------------|--------------|-------------|
-| Handedness   | Right-handed[^1] | Left-handed | Left-handed  | Left-handed |
-| Up Direction | +Y up                    | +Y up       | +Y up        | +Z up       |
-| Layout       | Column-major[^2] | Row-major   | Column-major | Row-major   |
+Matrix multiplication is not commutative. Translation followed by rotation usually differs from rotation followed by translation.
 
-[^1]: OpenGL is *right-handed* in object-space and world-space, but left-handed in screen-space. See this [stack overflow post](https://stackoverflow.com/a/12336360).
+For column vectors, "translate, then rotate" is:
 
-[^2]: OpenGL notation is typically *column-major*, as seen in the OpenGL specification and the OpenGL reference manual, but the in-memory layout is *row-major*. See question 9.005 in the FAQ on [this page](https://www.opengl.org/archives/resources/faq/technical/transformations.htm).
+$$
+\mathbf{p}' = \mathbf{R}\mathbf{T}\mathbf{p}.
+$$
 
-### OpenGL
+For row vectors, the same operations are:
 
-As noted above, OpenGL notation is typically *column-major*, but the in-memory layout is *row-major*.
+$$
+\mathbf{p}' = \mathbf{p}\mathbf{T}^{T}\mathbf{R}^{T}.
+$$
 
-For a row-major storage, matrix access in the form of $$M_{\text{[row][column]}}$$ accesses memory laid out in this form:
+When debugging a chain, write the source and destination space into every name. If adjacent spaces do not match, the chain is wrong before any arithmetic begins.
+
+## Handedness is another independent choice
+
+A coordinate system's handedness describes the orientation of its basis. It is independent of storage layout and independent of whether vectors are written as rows or columns.
+
+For a right-handed orthonormal basis:
+
+$$
+\hat{\mathbf{x}} \times \hat{\mathbf{y}} = \hat{\mathbf{z}}.
+$$
+
+For the corresponding left-handed labeling:
+
+$$
+\hat{\mathbf{x}} \times \hat{\mathbf{y}} = -\hat{\mathbf{z}}.
+$$
+
+![Right-handed and left-handed coordinate systems](3D_Cartesian_Coodinate_Handedness.jpg)
+
+*Image credit: [Primalshell](https://commons.wikimedia.org/wiki/File:3D_Cartesian_Coodinate_Handedness.jpg).*
+
+A handedness conversion normally reflects one axis. A reflection has negative determinant, so it cannot be represented by rotation alone. Projection and screen conventions can also flip an axis, which is why a pipeline may use a right-handed world but a different orientation after projection.
+
+## Rigid transforms and their inverse
+
+A rigid transform has an orthonormal rotation block $$\mathbf{R}$$ and a translation $$\mathbf{t}$$. Orthonormal means:
+
+$$
+\mathbf{R}^{T}\mathbf{R}=\mathbf{I},
+\qquad
+\det(\mathbf{R})=+1.
+$$
+
+The determinant condition excludes reflections. Because $$\mathbf{R}^{-1}=\mathbf{R}^{T}$$, the inverse is:
 
 $$
 \begin{bmatrix}
-M_{\text{[0][0]}} & M_{\text{[0][1]}} & M_{\text{[0][2]}} & M_{\text{[0][3]}} \\
-M_{\text{[1][0]}} & M_{\text{[1][1]}} & M_{\text{[1][2]}} & M_{\text{[1][3]}} \\
-M_{\text{[2][0]}} & M_{\text{[2][1]}} & M_{\text{[2][2]}} & M_{\text{[2][3]}} \\
-M_{\text{[3][0]}} & M_{\text{[3][1]}} & M_{\text{[3][2]}} & M_{\text{[3][3]}}
-\end{bmatrix}
-$$
-$$
-\left[ 
-M_{\text{[0][0]}}, M_{\text{[0][1]}}, M_{\text{[0][2]}}, M_{\text{[0][3]}},
-M_{\text{[1][0]}}, M_{\text{[1][1]}}, M_{\text{[1][2]}}, M_{\text{[1][3]}}, \ldots \right]
-$$
-
-Or put in the terms of an affine transform:
-
-$$
+\mathbf{R} & \mathbf{t} \\
+\mathbf{0}^{T} & 1
+\end{bmatrix}^{-1}
+=
 \begin{bmatrix}
-\color{red}{\hat{x}_0} & \color{green}{\hat{y}_0} & \color{blue}{\hat{z}_0} & \mathbf{t}_x \\
-\color{red}{\hat{x}_1} & \color{green}{\hat{y}_1} & \color{blue}{\hat{z}_1} & \mathbf{t}_y \\
-\color{red}{\hat{x}_2} & \color{green}{\hat{y}_2} & \color{blue}{\hat{z}_2} & \mathbf{t}_z \\
-0            &  0           & 0       & 1
-\end{bmatrix}
+\mathbf{R}^{T} & -\mathbf{R}^{T}\mathbf{t} \\
+\mathbf{0}^{T} & 1
+\end{bmatrix}.
 $$
 
-$$
-\left[ \color{red}{\hat{x}_0}, \color{red}{\hat{x}_1}, \color{red}{\hat{x}_1}, 0, \color{green}{\hat{y}_0}, \color{green}{\hat{y}_1}, \color{green}{\hat{y}_2}, 0, \color{blue}{\hat{z}_0}, \color{blue}{\hat{z}_1}, \color{blue}{\hat{z}_2}, 0, \mathbf{t}_x, \mathbf{t}_y, \mathbf{t}_z, 1 \right]
-$$
+```cpp
+// Column-vector algebra. Storage layout depends on the matrix type.
+mat4 inverseRigid(mat4 transform) {
+  mat3 inverseRotation = transpose(mat3(transform));
+  vec3 translation = vec3(transform[3]);
 
-### DirectX
+  mat4 result = mat4(inverseRotation);
+  result[3] = vec4(-inverseRotation * translation, 1.0);
+  return result;
+}
+```
 
-DirectX also uses a *row-major* memory layout, but because it also uses row-major conventions, it maps logically reading left-to-right:
+The indexing in that pseudocode is GLM-style, where `transform[3]` selects the fourth column. It is an API indexing choice, not a universal C++ rule.
 
-$$
-\begin{bmatrix}
-\color{red}{\hat{x}_0}   & \color{red}{\hat{x}_1}   & \color{red}{\hat{x}_2}   & 0 \\
-\color{green}{\hat{y}_0} & \color{green}{\hat{y}_1} & \color{green}{\hat{y}_2} & 0 \\
-\color{blue}{\hat{z}_0}  & \color{blue}{\hat{z}_1}  & \color{blue}{\hat{z}_2}  & 0\\
-\mathbf{t}_x             &  \mathbf{t}_y            & \mathbf{t}_z             & 1
-\end{bmatrix}
-$$
+## Practical validation
 
-$$
-\left[ \color{red}{\hat{x}_0}, \color{red}{\hat{x}_1}, \color{red}{\hat{x}_1}, 0, \color{green}{\hat{y}_0}, \color{green}{\hat{y}_1}, \color{green}{\hat{y}_2}, 0, \color{blue}{\hat{z}_0}, \color{blue}{\hat{z}_1}, \color{blue}{\hat{z}_2}, 0, \mathbf{t}_x, \mathbf{t}_y, \mathbf{t}_z, 1 \right]
-$$
+For a candidate rigid column-vector transform:
 
-## Citations
+1. Confirm the affine last row is approximately $$[0,0,0,1]$$.
+2. Confirm each of the first three basis columns has squared length approximately 1.
+3. Confirm each pair of basis columns has dot product approximately 0.
+4. Confirm the determinant of the $$3 \times 3$$ block is approximately +1 for a proper rotation.
 
-1. [World Coordinate Systems in 3ds Max, Unity and Unreal Engine](http://www.aclockworkberry.com/world-coordinate-systems-in-3ds-max-unity-and-unreal-engine/)
-2. [Row Major vs Column Major Vector](https://www.scratchapixel.com/lessons/mathematics-physics-for-computer-graphics/geometry/row-major-vs-column-major-vector)
-3. [Understanding OpenGL's Matrices](http://www.learnopengles.com/understanding-opengls-matrices/)
-4. [OpenGL Transformations FAQ](https://www.opengl.org/archives/resources/faq/technical/transformations.htm)
-5. [Stack Overflow Answer: Is OpenGL coordinate system left-handed or right-handed?](https://stackoverflow.com/a/12336360)
-6. [Stack Overflow Answer: Right-Handed Euler Angles XYZ to Left-Handed Euler Angles XYZ](https://stackoverflow.com/a/31213198)
-7. [Stack Overflow Answer: Confusion between C++ and OpenGL matrix order (row-major vs column-major)](https://stackoverflow.com/a/17718408)
+Use tolerances appropriate to the numeric scale. Exact floating-point equality is rarely correct after a sequence of operations.
+
+Do not use the sum of absolute vector components as a unit-length test. A unit vector such as $$(1/\sqrt{2},1/\sqrt{2},0)$$ has an absolute-component sum of $$\sqrt{2}$$, not 1.
+
+## Checklist for an unfamiliar API
+
+Before composing transforms, answer these questions from code or documentation:
+
+- Are positions written as column vectors or row vectors?
+- Which side multiplies the vector?
+- Does the API's index operator select a row or a column?
+- Is serialized or uploaded memory row-major or column-major?
+- What are the source and destination spaces for each matrix?
+- What are the world, camera, clip, and screen handedness conventions?
+- Is the depth range and screen Y direction relevant at the current stage?
+
+These answers are more reliable than saying an API "uses row-major matrices," because that phrase may refer to algebra, indexing, or storage.
+
+## Related note and sources
+
+- [Coordinate systems](/docs/coordinate-systems) applies these conventions to orthonormal bases and transform naming.
+- [Naming Convention for Matrix Math](https://www.sebastiansylvan.com/post/matrix_naming_convention/)
+- [Inverse matrix of a rotation and translation transform](http://www.cg.info.hiroshima-cu.ac.jp/~miyazaki/knowledge/teche53.html)
+- [Stanford CS 248 rigid-transform inverse](http://www.graphics.stanford.edu/courses/cs248-98-fall/Final/q4.html)

@@ -6,15 +6,15 @@ date: 2022-09-19
 summary: A preserved mirror of the original Parashift C++ FAQ Lite and its distinctive explanations.
 ---
 
-I put up a mirror of the Parashift C++ FAQ Lite that I read when I was learning C++:
+> **Historical mirror.** The mirrored pages preserve the circa-2006 artifact, including its original wording, links, markup, and advice. They are not maintained as current C++ guidance.
 
-- https://mcglynn.dev/mirror/c++-faq
+I put up a mirror of Marshall Cline's Parashift C++ FAQ Lite that I read when I was learning C++:
 
-It was published circa 2006, and later it was rolled into the [ISO C++ FAQ](https://isocpp.org/faq)
-and expanded, but I like the original edition's unique writing style and think that later editions
-diluted that a bit.
+- [Browse the preserved C++ FAQ Lite mirror](/mirror/c++-faq/index.html)
 
-It covers such fun topics such as:
+The preserved index identifies Marshall Cline as the author and says it was revised on March 1, 2006. Later editions were incorporated into the [ISO C++ FAQ](https://isocpp.org/faq) and expanded. This copy remains because the original edition has a distinctive explanatory style and because existing links still point into it.
+
+It covers topics such as:
 - How [Arrays are evil](https://mcglynn.dev/mirror/c++-faq/containers.html#faq-34.1)
   - [What does the FAQ mean by "such and such is evil"?](https://mcglynn.dev/mirror/c++-faq/big-picture.html#faq-6.15)
 - [Inheritance, what your mother never told you](https://mcglynn.dev/mirror/c++-faq/strange-inheritance.html)

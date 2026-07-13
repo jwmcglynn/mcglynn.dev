@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 500" role="img" aria-labelledby="title desc">
+  <title id="title">Slug prior art and Donner-specific integration</title>
+  <desc id="desc">Slug contributes analytic Bezier coverage, winding, bands, and reference shaders. Donner adds SVG and CSS semantics, path conversion, WebGPU, compositing, snapshots, tests, and editor integration.</desc>
+  <rect width="1040" height="500" rx="24" fill="#eef5ef"/>
+  <rect x="55" y="65" width="405" height="365" rx="20" fill="#ffffff" stroke="#6b8272" stroke-width="3"/>
+  <rect x="580" y="65" width="405" height="365" rx="20" fill="#ffffff" stroke="#6b8272" stroke-width="3"/>
+  <text x="257" y="115" text-anchor="middle" fill="#173c2a" font-family="system-ui,sans-serif" font-size="26" font-weight="700">SLUG PRIOR ART</text>
+  <text x="782" y="115" text-anchor="middle" fill="#173c2a" font-family="system-ui,sans-serif" font-size="26" font-weight="700">DONNER / GEODE</text>
+  <g fill="#526158" font-family="system-ui,sans-serif" font-size="19">
+    <text x="95" y="175">Quadratic Bezier outlines</text><text x="95" y="220">Horizontal and vertical bands</text><text x="95" y="265">Ray tests and winding</text><text x="95" y="310">GPU coverage evaluation</text><text x="95" y="355">Published reference shaders</text>
+    <text x="620" y="175">SVG and CSS document semantics</text><text x="620" y="220">Cubic conversion and path encoding</text><text x="620" y="265">WebGPU and WGSL backend</text><text x="620" y="310">Paint, layers, masks, filters</text><text x="620" y="355">Snapshots, tests, editor canvas</text>
+  </g>
+  <path d="M470 248H565" stroke="#b46724" stroke-width="7"/>
+  <path d="M555 230L580 248L555 266Z" fill="#b46724"/>
+  <text x="520" y="205" text-anchor="middle" fill="#713b13" font-family="system-ui,sans-serif" font-size="17" font-weight="700">ADAPT AND INTEGRATE</text>
+  <text x="520" y="470" text-anchor="middle" fill="#526158" font-family="system-ui,sans-serif" font-size="17">Credit the algorithm, then describe the engine work built around it.</text>
+</svg>

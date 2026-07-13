@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" role="img" aria-labelledby="title desc">
+  <title id="title">Quadratic Bezier curve split at an extremum</title>
+  <desc id="desc">Two endpoints and a control point define a quadratic curve. A vertical line marks an X extremum that divides the curve into monotonic pieces.</desc>
+  <rect width="900" height="420" rx="24" fill="#eef5ef"/>
+  <path d="M120 330 Q450 30 780 300" fill="none" stroke="#2567a8" stroke-width="9"/>
+  <path d="M120 330 L450 30 L780 300" fill="none" stroke="#899b90" stroke-width="2" stroke-dasharray="9 8"/>
+  <line x1="462" y1="55" x2="462" y2="345" stroke="#b46724" stroke-width="3" stroke-dasharray="7 7"/>
+  <g fill="#173c2a" stroke="#ffffff" stroke-width="4"><circle cx="120" cy="330" r="10"/><circle cx="450" cy="30" r="10"/><circle cx="780" cy="300" r="10"/><circle cx="462" cy="184" r="10" fill="#b46724"/></g>
+  <g fill="#173c2a" font-family="system-ui,sans-serif" font-size="18"><text x="90" y="370">P0</text><text x="425" y="75">control</text><text x="770" y="340">P2</text><text x="480" y="180" fill="#713b13">extremum</text></g>
+  <text x="450" y="395" text-anchor="middle" fill="#526158" font-family="system-ui,sans-serif" font-size="17">Splitting at extrema gives pieces whose coordinate direction does not reverse.</text>
+</svg>

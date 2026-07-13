@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 330" role="img" aria-labelledby="title desc">
+  <title id="title">One SVG path from source to backend replay</title>
+  <desc id="desc">A path moves through parsing, document ECS state, computed style and geometry, rendering instances, snapshot recording, and replay into tiny-skia or Geode.</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#2f6d49"/></marker></defs>
+  <rect width="1120" height="330" rx="24" fill="#eef5ef"/>
+  <g fill="#ffffff" stroke="#5f7e69" stroke-width="2">
+    <rect x="35" y="75" width="145" height="150" rx="16"/><rect x="215" y="75" width="145" height="150" rx="16"/><rect x="395" y="75" width="145" height="150" rx="16"/><rect x="575" y="75" width="145" height="150" rx="16"/><rect x="755" y="75" width="145" height="150" rx="16"/><rect x="935" y="75" width="150" height="150" rx="16"/>
+  </g>
+  <g stroke="#2f6d49" stroke-width="4" marker-end="url(#arrow)">
+    <line x1="180" y1="150" x2="210" y2="150"/><line x1="360" y1="150" x2="390" y2="150"/><line x1="540" y1="150" x2="570" y2="150"/><line x1="720" y1="150" x2="750" y2="150"/><line x1="900" y1="150" x2="930" y2="150"/>
+  </g>
+  <g fill="#173c2a" font-family="system-ui,sans-serif" font-size="18" font-weight="700" text-anchor="middle">
+    <text x="107" y="112">SVG source</text><text x="287" y="112">Parse</text><text x="467" y="112">Compute</text><text x="647" y="112">Render tree</text><text x="827" y="112">Snapshot</text><text x="1010" y="112">Replay</text>
+  </g>
+  <g fill="#526158" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">
+    <text x="107" y="150">&lt;path d=...&gt;</text><text x="107" y="174">CSS + attributes</text>
+    <text x="287" y="150">XML tree</text><text x="287" y="174">path grammar</text><text x="287" y="198">entities</text>
+    <text x="467" y="150">cascade</text><text x="467" y="174">geometry</text><text x="467" y="198">references</text>
+    <text x="647" y="150">instances</text><text x="647" y="174">draw order</text><text x="647" y="198">layers</text>
+    <text x="827" y="150">immutable</text><text x="827" y="174">commands</text><text x="827" y="198">owned resources</text>
+    <text x="1010" y="150">tiny-skia</text><text x="1010" y="174">or Geode</text>
+  </g>
+  <text x="560" y="280" text-anchor="middle" fill="#713b13" font-family="system-ui,sans-serif" font-size="17">Mutable document state ends before immutable backend replay begins.</text>
+</svg>

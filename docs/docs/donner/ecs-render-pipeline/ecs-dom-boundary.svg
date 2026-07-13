@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" role="img" aria-labelledby="title desc">
+  <title id="title">Public DOM facade over Donner's private ECS</title>
+  <desc id="desc">Applications use SVGDocument and SVGElement handles. Those handles cross a supported API boundary into document-owned entities, components, tree relationships, and systems.</desc>
+  <rect width="960" height="420" rx="24" fill="#eef5ef"/>
+  <rect x="60" y="65" width="840" height="105" rx="18" fill="#173c2a"/>
+  <text x="90" y="102" fill="#a9e8bf" font-family="system-ui,sans-serif" font-size="20" font-weight="700">SUPPORTED PUBLIC FACADE</text>
+  <text x="90" y="143" fill="#ffffff" font-family="ui-monospace,monospace" font-size="25">SVGDocument   SVGElement   SVGPathElement</text>
+  <line x1="60" y1="215" x2="900" y2="215" stroke="#b46724" stroke-width="4"/>
+  <text x="480" y="204" text-anchor="middle" fill="#713b13" font-family="system-ui,sans-serif" font-size="17" font-weight="700">API AND LIFETIME BOUNDARY</text>
+  <rect x="60" y="260" width="190" height="95" rx="14" fill="#ffffff" stroke="#6f8d78" stroke-width="2"/>
+  <rect x="275" y="260" width="190" height="95" rx="14" fill="#ffffff" stroke="#6f8d78" stroke-width="2"/>
+  <rect x="490" y="260" width="190" height="95" rx="14" fill="#ffffff" stroke="#6f8d78" stroke-width="2"/>
+  <rect x="705" y="260" width="195" height="95" rx="14" fill="#ffffff" stroke="#6f8d78" stroke-width="2"/>
+  <g fill="#173c2a" font-family="system-ui,sans-serif" font-size="21" font-weight="700" text-anchor="middle">
+    <text x="155" y="306">Entities</text><text x="370" y="306">Components</text><text x="585" y="306">Tree relations</text><text x="802" y="306">Systems</text>
+  </g>
+  <g fill="#55665b" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">
+    <text x="155" y="333">document identity</text><text x="370" y="333">authored + derived</text><text x="585" y="333">authored + shadow</text><text x="802" y="333">style, geometry, render</text>
+  </g>
+</svg>

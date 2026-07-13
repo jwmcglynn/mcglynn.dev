@@ -2,183 +2,154 @@
 title: Coordinate systems
 route: /docs/coordinate-systems
 kind: doc
-summary: Orthonormal bases, transform naming, handedness, and practical matrix conventions.
-updated: 2018-03-01
+summary: Orthonormal bases, rigid transforms, handedness, and coordinate-space naming for graphics and vision.
+updated: 2026-07-12
 order: 10
 ---
 
-With the rise of AR and VR, understanding coordinate systems and the transforms between them is becoming more important than ever.  However, each 3D library has it's own conventions, so context switching between them is difficult, so I decided to write this series to improve my understanding, provide a future reference, and to help others in the process.
+A coordinate system gives vector components meaning. In graphics and computer vision, the hard part is rarely one matrix multiplication. It is keeping track of which space a value belongs to and which conventions an API uses.
 
-## Orthonormal Basis
+This note uses column-vector algebra: $$\mathbf{v}'=\mathbf{M}\mathbf{v}$$. The [matrix reference](/docs/3d-matrix-math) explains how that choice differs from memory layout and row-vector algebra.
 
-Orthonormal is defined as:
-- Axis vectors are all unit vectors.
-- Axes are all orthogonal to each other.
+## Basis and origin
 
-This means that the vector space has no scale, and no shear, and that it can be represented with only a rotation $$\mathbf{R}$$ and translation $$T$$.
+A 3D Cartesian coordinate system can be described by an origin $$\mathbf{o}$$ and three basis vectors $$\mathbf{x}$$, $$\mathbf{y}$$, and $$\mathbf{z}$$. A point with local coordinates $$(a,b,c)$$ corresponds to:
 
-Why is this useful? An orthonormal basis can be used to describe the motion of rigid bodies, which is particularly useful for computer vision because that's how real-world objects move.
+$$
+\mathbf{p}=\mathbf{o}+a\mathbf{x}+b\mathbf{y}+c\mathbf{z}.
+$$
 
-Orthonormal transforms also have a convenient property: They are easy to invert, especially in matrix form.  Arbitrary matrices require complex operations to invert, and in some cases they may not be invertible, but for orthonormal matrices, less operations are required to invert and they are guaranteed to be invertible.
+The basis vectors need not be unit length or perpendicular, but many camera and rigid-body transforms use an orthonormal basis.
 
-1. First, for the $$3 \times 3$$ rotation $$\mathbf{R}$$, take the transpose.  The transpose of a rotation matrix is the inverse.
-2. Rotate and negate the translation to find the inverted translation.
+## Orthonormal bases
 
-![Matrix rotation translation decomposition](eq53.gif)
+A basis is orthonormal when every basis vector has unit length and every pair is perpendicular:
 
-*Image credit: [Miyazaki](http://www.cg.info.hiroshima-cu.ac.jp/~miyazaki/knowledge/teche53.html)*
+$$
+\lVert\mathbf{x}\rVert=
+\lVert\mathbf{y}\rVert=
+\lVert\mathbf{z}\rVert=1,
+$$
 
-To write this in glm-style pseudocode:
+$$
+\mathbf{x}\cdot\mathbf{y}=
+\mathbf{x}\cdot\mathbf{z}=
+\mathbf{y}\cdot\mathbf{z}=0.
+$$
+
+The $$3 \times 3$$ matrix $$\mathbf{R}$$ formed from those basis vectors satisfies:
+
+$$
+\mathbf{R}^{T}\mathbf{R}=\mathbf{I}.
+$$
+
+If $$\det(\mathbf{R})=+1$$, the matrix is a proper rotation. If the determinant is -1, the orthonormal transform also includes a reflection.
+
+## Rigid transforms
+
+A rigid transform combines a proper rotation with translation. In the column-vector convention:
+
+$$
+\mathbf{M}=
+\begin{bmatrix}
+\mathbf{R} & \mathbf{t} \\
+\mathbf{0}^{T} & 1
+\end{bmatrix}.
+$$
+
+It preserves distances and angles. That makes it appropriate for camera poses and solid objects that move without scale or shear.
+
+Its inverse has a useful closed form:
+
+$$
+\mathbf{M}^{-1}=
+\begin{bmatrix}
+\mathbf{R}^{T} & -\mathbf{R}^{T}\mathbf{t} \\
+\mathbf{0}^{T} & 1
+\end{bmatrix}.
+$$
+
+![Rigid transform inverse by transposing rotation and rotating the negative translation](eq53.gif)
+
+*Image credit: [Miyazaki](http://www.cg.info.hiroshima-cu.ac.jp/~miyazaki/knowledge/teche53.html).*
+
+## Handedness
+
+Handedness describes basis orientation, not matrix storage. For a right-handed orthonormal basis:
+
+$$
+\hat{\mathbf{x}}\times\hat{\mathbf{y}}=\hat{\mathbf{z}}.
+$$
+
+For the corresponding left-handed labeling:
+
+$$
+\hat{\mathbf{x}}\times\hat{\mathbf{y}}=-\hat{\mathbf{z}}.
+$$
+
+Switching handedness reflects an axis. It is therefore important to identify which space changes handedness. A world space, camera space, projection convention, and screen coordinate system do not have to make the same choice.
+
+## Name transforms by their spaces
+
+Names such as `model`, `view`, and `projection` become ambiguous when a pipeline grows. Encode both source and destination space instead.
+
+For column vectors, `destinationFromSource` reads naturally:
+
 ```cpp
-// Column-major.
-mat4 rt_inverse(mat4 M) {
-  mat3 R_transpose = transpose(mat3(M));
+mat4 projectionFromModel =
+    projectionFromView * viewFromWorld * worldFromModel;
+```
 
-  mat4 M_inverse = mat4(R_transpose);
-  M_inverse[3] = -R_transpose * M[3];
-  return M_inverse;
+The adjacent names show whether composition is valid:
+
+```text
+model -> world -> view -> projection
+```
+
+The same rule helps with poses. If `worldFromCamera` describes the camera pose in world space, then `cameraFromWorld = inverse(worldFromCamera)` is the view transform.
+
+For row-vector algebra, the equivalent naming style is often `sourceToDestination` because composition reads left to right:
+
+```cpp
+mat4 modelToProjection =
+    modelToWorld * worldToView * viewToProjection;
+```
+
+## Validate a rigid basis
+
+Use floating-point tolerances, then check:
+
+- squared length of each basis vector is near 1;
+- pairwise dot products are near 0;
+- determinant is near +1 when a reflection is not allowed; and
+- the affine row or column matches the chosen vector convention.
+
+```cpp
+bool isProperRotation(mat3 rotation, float epsilon) {
+  return near(length2(rotation[0]), 1.0f, epsilon) &&
+         near(length2(rotation[1]), 1.0f, epsilon) &&
+         near(length2(rotation[2]), 1.0f, epsilon) &&
+         near(dot(rotation[0], rotation[1]), 0.0f, epsilon) &&
+         near(dot(rotation[0], rotation[2]), 0.0f, epsilon) &&
+         near(dot(rotation[1], rotation[2]), 0.0f, epsilon) &&
+         near(determinant(rotation), 1.0f, epsilon);
 }
 ```
 
-This [boils down](http://www.graphics.stanford.edu/courses/cs248-98-fall/Final/q4.html) to three dot-products and a transpose:
+That pseudocode assumes a matrix type whose index operator returns columns. Adapt indexing to the actual API.
 
-$$
-\begin{bmatrix}
- \color{red}{u_x} & \color{green}{v_x} & \color{blue}{w_x} & t_x \\
- \color{red}{u_y} & \color{green}{v_y} & \color{blue}{w_y} & t_y \\
- \color{red}{u_z} & \color{green}{v_z} & \color{blue}{w_z} & t_z \\
- 0                & 0                  & 0                 & 1
-\end{bmatrix}^{-1}
-=
-\begin{bmatrix}
- \color{red}{u_x}   & \color{red}{u_y}   & \color{red}{u_z}   & -\color{red}{u} \cdot t   \\
- \color{green}{v_x} & \color{green}{v_y} & \color{green}{v_z} & -\color{green}{v} \cdot t \\
- \color{blue}{w_x}  & \color{blue}{w_y}  & \color{blue}{w_z}  & -\color{blue}{w} \cdot t   \\
- 0                  & 0                  & 0                  & 1
-\end{bmatrix}
-$$
+## Common mistakes
 
-### How to tell if a matrix is orthonormal?
+- Calling an algebra convention "row-major" or "column-major" without saying whether the term means vector orientation, indexing, or memory layout.
+- Treating handedness as a consequence of storage layout.
+- Reversing a pose by negating translation without first rotating it into the inverse frame.
+- Composing transforms with names that do not reveal their source and destination spaces.
+- Testing unit length with the sum of absolute components instead of the Euclidean norm.
+- Using exact equality for computed floating-point bases.
 
-While a orthonormal basis can conveniently be represented with a rotation $$\mathbf{R}$$ and translation $$\mathbf{t}$$, it is often convenient to encode the transformation as a matrix.
+## Sources
 
-$$
-\begin{bmatrix}
-    &            &   &            \\
-    & \mathbf{R} &   & \mathbf{t} \\
-    &            &   &            \\
-  0 & 0          & 0 & 1
-\end{bmatrix}
-$$
-
-Looking at a random matrix, how can we tell if it is orthonormal?  There are a few simple checks:
-
-- **No Scale**: The magnitude (or magnitude squared) of each basis vector should be 1.
-- **Orthogonal Bases**: The dot product of two vectors is directly related to the angle between them, with $$\cos(\theta)$$ being 0 when the vectors are orthogonal.  Use the dot product and compare it against 0 to determine if the bases are orthogonal.
-
-$$\mathbf{a}\cdot\mathbf{b}=\|\mathbf{a}\|\ \|\mathbf{b}\|\cos(\theta)$$
-    
-- **Handedness**: If the handedness is incorrect, transforms will be flipped along one axis. Use the cross product to validate that the $$\hat{\imath} \times \hat{\jmath}$$ is either $$\hat{k}$$ for right-handed or $$-\hat{k}$$ for left-handed coordinate systems.  The downside of this approach is that a failure of the cross-product test doesn't indicate what is wrong, because failures could be the result of scaling and non-orthogonal bases as well.
-
-$$
-\hat{\imath} \times \hat{\jmath} =
-\begin{cases}
-    \:\:\: \hat{k} & \text{if right-handed} \\
-        - \hat{k} & \text{if left-handed}
-\end{cases}
-$$
-
-- **Affine**: The last row of the matrix must be $$\big[\  0 \quad 0 \quad 0 \quad 1 \ \big]$$.
-
-```cpp
-// Column-major.
-bool is_orthonormal_rh(mat4 M) {
-  // No scale?
-  if (!near_equal(length2(M[0]), 1.0)
-      || !near_equal(length2(M[1]), 1.0)
-      || !near_equal(length2(M[2]), 1.0)) {
-    assert(false && "Matrix scaled");
-    return false;
-  }
-
-  // Orthogonal?
-  if (!near_equal(dot(M[0], M[1]), 0.0)
-      || !near_equal(dot(M[0], M[2]), 0.0)
-      || !near_equal(dot(M[1], M[2]), 0.0)) {
-    assert(false && "Not orthogonal");
-    return false;
-  }
-
-  // Right-handed?
-  vec3 expected_z = cross(M[0], M[1]);
-  // Negate expected_z for left-handed.
-  if (!near_equal(M[2], expected_z)) {
-    assert(false && "Not right-handed");
-    return false;
-  }
-
-  // Affine?
-  if (M[0][3] != 0.0 || M[1][3] != 0.0
-      || M[2][3] != 0.0 || M[3][3] != 1.0) {
-    assert(false && "Not affine");
-    return false;
-  }
-
-  return true;
-}
-```
-
-### Mental Math
-
-Now, these checks are great if you're in code, but what about if you are looking at a matrix in a debugger?  As a first pass, I look for the following:
-
-1. For each basis, sum the absolute value of the components.  Is it close to 1?  This will be pretty close, and it is much faster than calculating the magnitude of the vector.
-2. Is the last row of the vector $$\big[\  0 \quad 0 \quad 0 \quad 1 \ \big]$$?
-
-## Multiplication
-
-### Notation Recommendations
-
-When operating with transformation matrices, it's common to see transform chains in the form of:
-
-```cpp
-// Column-major, glm-style.
-mat4 modelViewProj = proj * view * model;
-```
-
-This makes sense, but only because it's been ingrained in our minds from every tutorial out there.  What if there was a better way?
-
-For HoloLens we often dealt with complex transform chains, and to keep track of them we used a novel approach.  While HoloLens is DirectX, I'll present OpenGL style first since that's the convention I've been focusing on.  Instead of arbitrary transform names, use descriptive names that specify the source and target coordinate systems:
-
-```cpp
-// Column-major, glm-style.
-mat4 projFromModel = projFromView * viewFromWorld * worldFromModel;
-```
-
-Given no context, the source and target of each transform is immediately obvious, as well as the ordering and validity of each transform. It is valid to multiply `projFromView * viewFromWorld`, but not any other combination.
-
-See more details in Sebastian's blog post: [Naming Convention for Matrix Math](https://www.sebastiansylvan.com/post/matrix_naming_convention/).
-
-#### DirectX (Row-Major)
-
-The above approach gets even better with row-major transforms.  Instead of using targetFromSource, use sourceToTarget:
-
-```cpp
-// Row-major.
-mat4 modelToProj = modelToWorld * worldToView * viewToProj;
-```
-
-#### Other Notations
-
-ARCore, as well as Project Tango, use a convention of base_frame_T_target_frame to denote pose transforms.  These pose transforms are composed of a rotation quaternion and translation, so the column-major or row-major classification doesn't apply.
-
-In the documentation, transforms are applied left-to-right (like row-major transforms).  Special care must be taken when converting these transforms to matrices because the multiplication order may change to to handedness.
-
-## Citations
-
-1. [Tango Coordinate Systems](https://web.archive.org/web/20170326104137/https://developers.google.com/tango/overview/coordinate-systems)
-2. [Inverse matrix of transformation matrix (rotation and translation matrix)](http://www.cg.info.hiroshima-cu.ac.jp/~miyazaki/knowledge/teche53.html)
-3. [CS 248: Final Solutions](http://www.graphics.stanford.edu/courses/cs248-98-fall/Final/q4.html) (dot-product simplification of RT inverse)
-4. [Naming Convention for Matrix Math](https://www.sebastiansylvan.com/post/matrix_naming_convention/)
-5. [Computing the Pixel Coordinates of a 3D Point](https://www.scratchapixel.com/lessons/3d-basic-rendering/computing-pixel-coordinates-of-3d-point/mathematics-computing-2d-coordinates-of-3d-points)
-6. [World, View and Projection Transformation Matrices](http://www.codinglabs.net/article_world_view_projection_matrix.aspx)
+- [Matrix math for 3D graphics](/docs/3d-matrix-math)
+- [Naming Convention for Matrix Math](https://www.sebastiansylvan.com/post/matrix_naming_convention/)
+- [Inverse matrix of a rotation and translation transform](http://www.cg.info.hiroshima-cu.ac.jp/~miyazaki/knowledge/teche53.html)
+- [Stanford CS 248 rigid-transform inverse](http://www.graphics.stanford.edu/courses/cs248-98-fall/Final/q4.html)

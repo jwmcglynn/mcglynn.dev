@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 470" role="img" aria-labelledby="title desc">
+  <title id="title">Horizontal and vertical curve bands</title>
+  <desc id="desc">A curved outline is shown over horizontal bands on the left and vertical bands on the right. Highlighted bands contain only the curve pieces relevant to rays through those regions.</desc>
+  <rect width="1000" height="470" rx="24" fill="#eef5ef"/>
+  <g transform="translate(65 65)">
+    <rect width="360" height="330" fill="#ffffff" stroke="#6b8272" stroke-width="2"/>
+    <g fill="#dcecdf"><rect y="66" width="360" height="66"/><rect y="198" width="360" height="66"/></g>
+    <g stroke="#9eb0a3" stroke-width="1"><line y1="66" x2="360" y2="66"/><line y1="132" x2="360" y2="132"/><line y1="198" x2="360" y2="198"/><line y1="264" x2="360" y2="264"/></g>
+    <path d="M55 270 Q75 45 180 75 Q300 105 310 275 Q230 205 170 265 Q105 320 55 270Z" fill="none" stroke="#2567a8" stroke-width="7"/>
+    <text x="180" y="-20" text-anchor="middle" fill="#173c2a" font-family="system-ui,sans-serif" font-size="20" font-weight="700">HORIZONTAL BANDS</text>
+  </g>
+  <g transform="translate(575 65)">
+    <rect width="360" height="330" fill="#ffffff" stroke="#6b8272" stroke-width="2"/>
+    <g fill="#dcecdf"><rect x="72" width="72" height="330"/><rect x="216" width="72" height="330"/></g>
+    <g stroke="#9eb0a3" stroke-width="1"><line x1="72" x2="72" y2="330"/><line x1="144" x2="144" y2="330"/><line x1="216" x2="216" y2="330"/><line x1="288" x2="288" y2="330"/></g>
+    <path d="M55 270 Q75 45 180 75 Q300 105 310 275 Q230 205 170 265 Q105 320 55 270Z" fill="none" stroke="#2567a8" stroke-width="7"/>
+    <text x="180" y="-20" text-anchor="middle" fill="#173c2a" font-family="system-ui,sans-serif" font-size="20" font-weight="700">VERTICAL BANDS</text>
+  </g>
+  <text x="500" y="440" text-anchor="middle" fill="#526158" font-family="system-ui,sans-serif" font-size="17">Each ray examines a bounded subset of the outline instead of every curve.</text>
+</svg>

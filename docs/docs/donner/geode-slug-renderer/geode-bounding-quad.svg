@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 500" role="img" aria-labelledby="title desc">
+  <title id="title">Path bounding quad with analytic fragment rays</title>
+  <desc id="desc">A curved path sits inside a rectangular bounding quad split into two triangles. Horizontal and vertical fragment rays cross curve pieces inside the quad.</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b46724"/></marker></defs>
+  <rect width="920" height="500" rx="24" fill="#eef5ef"/>
+  <rect x="115" y="65" width="690" height="350" fill="#ffffff" stroke="#173c2a" stroke-width="4"/>
+  <path d="M115 65L805 415M805 65L115 415" stroke="#90a397" stroke-width="2" stroke-dasharray="10 9"/>
+  <path d="M210 350 Q245 105 455 130 Q690 160 720 345 Q560 285 450 345 Q320 420 210 350Z" fill="#82c99c" fill-opacity=".45" stroke="#2567a8" stroke-width="8"/>
+  <g stroke="#b46724" stroke-width="4" marker-end="url(#arrow)"><line x1="450" y1="245" x2="760" y2="245"/><line x1="520" y1="370" x2="520" y2="100"/></g>
+  <circle cx="450" cy="245" r="8" fill="#173c2a"/>
+  <text x="460" y="235" fill="#173c2a" font-family="system-ui,sans-serif" font-size="17">fragment sample</text>
+  <text x="460" y="470" text-anchor="middle" fill="#526158" font-family="system-ui,sans-serif" font-size="17">Two rasterized triangles bound shader work; curve tests determine analytic coverage.</text>
+</svg>

@@ -1,12 +1,15 @@
 ---
-title: Building SVG diagrams in Docusaurus
+title: "Historical: Building SVG diagrams in Docusaurus"
 route: /docs/about-docs/docusaurus-svg
 kind: doc
 summary: Lessons from laying out C4-style SVG diagrams during static site generation.
+updated: 2026-07-12
 order: 50
 ---
 
-An earlier version of these docs generated [C4 diagrams](/docs/about-docs/c4-diagrams) as SVG from React components. This page records the interesting part of that experiment: laying out boxes and text without relying on browser layout.
+> **Historical status.** This page records the former Docusaurus, React, and fontkit implementation. The current site is generated from Markdown by Zig and serves diagrams as static assets.
+
+The earlier docs generated [C4 diagrams](/docs/about-docs/c4-diagrams) as SVG from React components. This page records the interesting part of that experiment: laying out boxes and text without relying on browser layout.
 
 ## Boxes and text
 
