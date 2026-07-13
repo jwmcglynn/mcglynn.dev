@@ -13,6 +13,9 @@ These are maintained references rather than dated project updates. Each note sta
 - [Donner SVG engine and editor](/docs/donner)
 - [From SVG elements to render commands](/docs/donner/ecs-render-pipeline)
 - [Geode, a Slug-inspired SVG renderer](/docs/donner/geode-slug-renderer)
+- [How AI changed Donner's development curve](/docs/donner/ai-acceleration)
+- [Donner's engineering innovation registry](/docs/donner/innovation-registry)
+- [What SVG 2 actually changed](/docs/svg2/what-changed)
 
 ## Graphics foundations
 

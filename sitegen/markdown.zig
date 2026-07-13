@@ -3,10 +3,15 @@ const std = @import("std");
 const Allocator = std.mem.Allocator;
 const ByteList = std.ArrayList(u8);
 
-pub const RenderError = Allocator.Error || error{UnsafeUrl};
+pub const RenderError = Allocator.Error || error{
+    UnsafeUrl,
+    InvalidLocChart,
+    MissingLocChartData,
+};
 
 pub const Options = struct {
     asset_base: []const u8 = "",
+    loc_chart_csv: ?[]const u8 = null,
 };
 
 const Footnote = struct {
@@ -61,7 +66,11 @@ pub fn render(allocator: Allocator, input: []const u8, options: Options) RenderE
         }
 
         if (fenceStart(trimmed)) |fence| {
-            try renderCodeBlock(&ctx, lines.items, &index, fence);
+            if (std.mem.eql(u8, firstWord(fence.info), "loc-chart")) {
+                try renderLocChart(&ctx, lines.items, &index, fence);
+            } else {
+                try renderCodeBlock(&ctx, lines.items, &index, fence);
+            }
             continue;
         }
 
@@ -178,6 +187,237 @@ fn renderCodeBlock(ctx: *Context, lines: []const []const u8, index: *usize, fenc
     }
     if (index.* < lines.len) index.* += 1;
     try ctx.out.appendSlice(ctx.allocator, "</code></pre>\n");
+}
+
+const LocChartConfig = struct {
+    data: []const u8 = "",
+    fallback: []const u8 = "",
+    title: []const u8 = "",
+    series: []const u8 = "",
+};
+
+const LocSeries = struct {
+    key: []const u8,
+    label: []const u8,
+    csv_index: usize,
+};
+
+const all_loc_series = [_]LocSeries{
+    .{ .key = "code", .label = "Code", .csv_index = 0 },
+    .{ .key = "docs", .label = "Documentation", .csv_index = 1 },
+    .{ .key = "other", .label = "Other project text", .csv_index = 2 },
+    .{ .key = "tiny-skia-cpp", .label = "tiny-skia-cpp", .csv_index = 3 },
+};
+
+const LocRow = struct {
+    date: []const u8,
+    values: [4]u64,
+};
+
+pub fn locChartDataAsset(input: []const u8) RenderError!?[]const u8 {
+    var lines = std.mem.splitScalar(u8, input, '\n');
+    var in_chart = false;
+    var fence_char: u8 = 0;
+    var fence_count: usize = 0;
+    var data: ?[]const u8 = null;
+    var found = false;
+
+    while (lines.next()) |raw_line| {
+        const line = std.mem.trim(u8, raw_line, " \t\r");
+        if (!in_chart) {
+            const fence = fenceStart(line) orelse continue;
+            if (!std.mem.eql(u8, firstWord(fence.info), "loc-chart")) continue;
+            if (found) return error.InvalidLocChart;
+            found = true;
+            in_chart = true;
+            fence_char = fence.char;
+            fence_count = fence.count;
+            continue;
+        }
+
+        const fence = Fence{ .char = fence_char, .count = fence_count, .info = "" };
+        if (isFenceClose(line, fence)) {
+            in_chart = false;
+            continue;
+        }
+        if (line.len == 0) continue;
+        const colon = std.mem.indexOfScalar(u8, line, ':') orelse return error.InvalidLocChart;
+        const key = std.mem.trim(u8, line[0..colon], " \t");
+        const value = std.mem.trim(u8, line[colon + 1 ..], " \t");
+        if (std.mem.eql(u8, key, "data")) data = value;
+    }
+
+    if (in_chart) return error.InvalidLocChart;
+    if (!found) return null;
+    const asset = data orelse return error.InvalidLocChart;
+    if (!isSafeAssetBasename(asset, ".csv")) return error.InvalidLocChart;
+    return asset;
+}
+
+fn renderLocChart(ctx: *Context, lines: []const []const u8, index: *usize, fence: Fence) RenderError!void {
+    var config = LocChartConfig{};
+    index.* += 1;
+    while (index.* < lines.len and !isFenceClose(lines[index.*], fence)) : (index.* += 1) {
+        const line = std.mem.trim(u8, lines[index.*], " \t");
+        if (line.len == 0) continue;
+        const colon = std.mem.indexOfScalar(u8, line, ':') orelse return error.InvalidLocChart;
+        const key = std.mem.trim(u8, line[0..colon], " \t");
+        const value = std.mem.trim(u8, line[colon + 1 ..], " \t");
+        if (value.len == 0 or value.len > 160) return error.InvalidLocChart;
+
+        if (std.mem.eql(u8, key, "data")) {
+            if (config.data.len != 0) return error.InvalidLocChart;
+            config.data = value;
+        } else if (std.mem.eql(u8, key, "fallback")) {
+            if (config.fallback.len != 0) return error.InvalidLocChart;
+            config.fallback = value;
+        } else if (std.mem.eql(u8, key, "title")) {
+            if (config.title.len != 0) return error.InvalidLocChart;
+            config.title = value;
+        } else if (std.mem.eql(u8, key, "series")) {
+            if (config.series.len != 0) return error.InvalidLocChart;
+            config.series = value;
+        } else {
+            return error.InvalidLocChart;
+        }
+    }
+    if (index.* >= lines.len) return error.InvalidLocChart;
+    index.* += 1;
+
+    if (!isSafeAssetBasename(config.data, ".csv") or
+        !isSafeAssetBasename(config.fallback, ".svg") or
+        config.title.len == 0 or config.series.len == 0)
+    {
+        return error.InvalidLocChart;
+    }
+
+    const csv = ctx.options.loc_chart_csv orelse return error.MissingLocChartData;
+    if (csv.len > 256 * 1024) return error.InvalidLocChart;
+
+    var selected: [4]?LocSeries = .{ null, null, null, null };
+    var selected_count: usize = 0;
+    var series_it = std.mem.splitScalar(u8, config.series, ',');
+    while (series_it.next()) |raw_series| {
+        const key = std.mem.trim(u8, raw_series, " \t");
+        const series = locSeries(key) orelse return error.InvalidLocChart;
+        for (selected[0..selected_count]) |existing| {
+            if (std.mem.eql(u8, existing.?.key, series.key)) return error.InvalidLocChart;
+        }
+        if (selected_count == selected.len) return error.InvalidLocChart;
+        selected[selected_count] = series;
+        selected_count += 1;
+    }
+    if (selected_count == 0) return error.InvalidLocChart;
+
+    var rows: std.ArrayList(LocRow) = .empty;
+    defer rows.deinit(ctx.allocator);
+    try parseLocCsv(ctx.allocator, csv, &rows);
+
+    try ctx.out.appendSlice(ctx.allocator, "<figure class=\"loc-chart\" data-loc-chart><figcaption>");
+    try writeEscaped(ctx.out, ctx.allocator, config.title);
+    try ctx.out.appendSlice(ctx.allocator, "</figcaption><div class=\"loc-chart-controls\" role=\"group\" aria-label=\"Chart series\">");
+    for (selected[0..selected_count]) |entry| {
+        const series = entry.?;
+        try ctx.out.appendSlice(ctx.allocator, "<button type=\"button\" aria-pressed=\"true\" data-loc-series=\"");
+        try writeEscaped(ctx.out, ctx.allocator, series.key);
+        try ctx.out.appendSlice(ctx.allocator, "\">");
+        try writeEscaped(ctx.out, ctx.allocator, series.label);
+        try ctx.out.appendSlice(ctx.allocator, "</button>");
+    }
+    try ctx.out.appendSlice(ctx.allocator, "</div><div class=\"loc-chart-fallback\"><img src=\"");
+    try writeAssetUrl(ctx, config.fallback);
+    try ctx.out.appendSlice(ctx.allocator, "\" alt=\"");
+    try writeEscaped(ctx.out, ctx.allocator, config.title);
+    try ctx.out.appendSlice(ctx.allocator, "\"></div><div class=\"loc-chart-live\" hidden><svg viewBox=\"0 0 1000 520\" role=\"img\" tabindex=\"0\" aria-label=\"");
+    try writeEscaped(ctx.out, ctx.allocator, config.title);
+    try ctx.out.appendSlice(ctx.allocator, "\"></svg><output aria-live=\"polite\"></output></div>");
+
+    try ctx.out.appendSlice(ctx.allocator, "<div class=\"table-wrap loc-chart-table\"><table><caption>Exact sampled nonblank tracked lines</caption><thead><tr><th scope=\"col\">Date</th>");
+    for (selected[0..selected_count]) |entry| {
+        const series = entry.?;
+        try ctx.out.appendSlice(ctx.allocator, "<th scope=\"col\" data-series=\"");
+        try writeEscaped(ctx.out, ctx.allocator, series.key);
+        try ctx.out.appendSlice(ctx.allocator, "\">");
+        try writeEscaped(ctx.out, ctx.allocator, series.label);
+        try ctx.out.appendSlice(ctx.allocator, "</th>");
+    }
+    try ctx.out.appendSlice(ctx.allocator, "</tr></thead><tbody>");
+    for (rows.items) |row| {
+        try ctx.out.appendSlice(ctx.allocator, "<tr><th scope=\"row\">");
+        try writeEscaped(ctx.out, ctx.allocator, row.date);
+        try ctx.out.appendSlice(ctx.allocator, "</th>");
+        for (selected[0..selected_count]) |entry| {
+            const series = entry.?;
+            try ctx.out.print(ctx.allocator, "<td data-series=\"{s}\">{d}</td>", .{ series.key, row.values[series.csv_index] });
+        }
+        try ctx.out.appendSlice(ctx.allocator, "</tr>");
+    }
+    try ctx.out.appendSlice(ctx.allocator, "</tbody></table></div></figure>\n");
+}
+
+fn locSeries(key: []const u8) ?LocSeries {
+    for (all_loc_series) |series| {
+        if (std.mem.eql(u8, key, series.key)) return series;
+    }
+    return null;
+}
+
+fn isSafeAssetBasename(name: []const u8, extension: []const u8) bool {
+    if (name.len == 0 or name.len > 96 or name[0] == '.' or !std.ascii.endsWithIgnoreCase(name, extension)) return false;
+    if (std.mem.indexOf(u8, name, "..") != null) return false;
+    for (name) |byte| {
+        if (!std.ascii.isAlphanumeric(byte) and byte != '-' and byte != '_' and byte != '.') return false;
+    }
+    return true;
+}
+
+fn writeAssetUrl(ctx: *Context, asset: []const u8) !void {
+    if (ctx.options.asset_base.len == 0 or std.mem.eql(u8, ctx.options.asset_base, "/")) {
+        try ctx.out.append(ctx.allocator, '/');
+    } else {
+        try writeEscaped(ctx.out, ctx.allocator, ctx.options.asset_base);
+        try ctx.out.append(ctx.allocator, '/');
+    }
+    try writeEscaped(ctx.out, ctx.allocator, asset);
+}
+
+fn parseLocCsv(allocator: Allocator, csv: []const u8, rows: *std.ArrayList(LocRow)) RenderError!void {
+    var lines = std.mem.splitScalar(u8, csv, '\n');
+    var saw_header = false;
+    var previous_date: []const u8 = "";
+    while (lines.next()) |raw_line| {
+        const line = std.mem.trim(u8, raw_line, " \t\r");
+        if (line.len == 0 or line[0] == '#') continue;
+        if (!saw_header) {
+            if (!std.mem.eql(u8, line, "date,code,docs,other,tiny_skia_cpp")) return error.InvalidLocChart;
+            saw_header = true;
+            continue;
+        }
+        if (rows.items.len == 240) return error.InvalidLocChart;
+
+        var fields = std.mem.splitScalar(u8, line, ',');
+        const date = fields.next() orelse return error.InvalidLocChart;
+        if (!isIsoDate(date) or (previous_date.len != 0 and std.mem.order(u8, previous_date, date) != .lt)) return error.InvalidLocChart;
+        var values: [4]u64 = undefined;
+        for (&values) |*value| {
+            const field = fields.next() orelse return error.InvalidLocChart;
+            value.* = std.fmt.parseInt(u64, field, 10) catch return error.InvalidLocChart;
+            if (value.* > 1_000_000_000) return error.InvalidLocChart;
+        }
+        if (fields.next() != null) return error.InvalidLocChart;
+        try rows.append(allocator, .{ .date = date, .values = values });
+        previous_date = date;
+    }
+    if (!saw_header or rows.items.len < 2) return error.InvalidLocChart;
+}
+
+fn isIsoDate(date: []const u8) bool {
+    if (date.len != 10 or date[4] != '-' or date[7] != '-') return false;
+    for (date, 0..) |byte, i| {
+        if (i == 4 or i == 7) continue;
+        if (!std.ascii.isDigit(byte)) return false;
+    }
+    return true;
 }
 
 fn renderMathBlock(ctx: *Context, lines: []const []const u8, index: *usize) !void {
@@ -637,4 +877,69 @@ test "renders inline and display LaTeX delimiters" {
     try std.testing.expect(std.mem.indexOf(u8, html, "<div class=\"math-display\">\\[") != null);
     try std.testing.expect(std.mem.indexOf(u8, html, "\\begin{bmatrix}1 &amp; 0") != null);
     try std.testing.expect(std.mem.indexOf(u8, html, "\\]</div>") != null);
+}
+
+test "renders a bounded loc chart with static and accessible fallbacks" {
+    const allocator = std.testing.allocator;
+    const source =
+        \\```loc-chart
+        \\data: donner-loc.csv
+        \\fallback: donner-loc-static.svg
+        \\title: Donner tracked nonblank lines
+        \\series: code,docs,tiny-skia-cpp
+        \\```
+    ;
+    const csv =
+        \\# generator: test
+        \\date,code,docs,other,tiny_skia_cpp
+        \\2025-01-31,100,20,8,0
+        \\2025-02-28,140,25,9,12
+    ;
+    const html = try render(allocator, source, .{
+        .asset_base = "/media/docs/chart",
+        .loc_chart_csv = csv,
+    });
+    defer allocator.free(html);
+
+    try std.testing.expect(std.mem.indexOf(u8, html, "data-loc-chart") != null);
+    try std.testing.expect(std.mem.indexOf(u8, html, "/media/docs/chart/donner-loc-static.svg") != null);
+    try std.testing.expect(std.mem.indexOf(u8, html, "<caption>Exact sampled nonblank tracked lines</caption>") != null);
+    try std.testing.expect(std.mem.indexOf(u8, html, "data-loc-series=\"tiny-skia-cpp\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, html, "<td data-series=\"code\">140</td>") != null);
+    try std.testing.expect(std.mem.indexOf(u8, html, "<script") == null);
+}
+
+test "loc chart rejects unsafe paths unknown keys and malformed data" {
+    const allocator = std.testing.allocator;
+    const traversal =
+        \\```loc-chart
+        \\data: ../private.csv
+        \\fallback: chart.svg
+        \\title: Chart
+        \\series: code
+        \\```
+    ;
+    try std.testing.expectError(error.InvalidLocChart, locChartDataAsset(traversal));
+
+    const unknown =
+        \\```loc-chart
+        \\data: chart.csv
+        \\fallback: chart.svg
+        \\title: Chart
+        \\series: code
+        \\script: surprise.js
+        \\```
+    ;
+    try std.testing.expectError(error.InvalidLocChart, render(allocator, unknown, .{ .loc_chart_csv = "date,code,docs,other,tiny_skia_cpp\n2025-01-01,1,2,3,4\n2025-02-01,2,3,4,5\n" }));
+
+    const valid_directive =
+        \\```loc-chart
+        \\data: chart.csv
+        \\fallback: chart.svg
+        \\title: Chart
+        \\series: code
+        \\```
+    ;
+    try std.testing.expectError(error.InvalidLocChart, render(allocator, valid_directive, .{ .loc_chart_csv = "date,code,docs,other,tiny_skia_cpp\n2025-02-01,1,2,3,4\n2025-01-01,2,3,4,5\n" }));
+    try std.testing.expectError(error.MissingLocChartData, render(allocator, valid_directive, .{}));
 }

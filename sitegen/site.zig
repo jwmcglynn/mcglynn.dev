@@ -62,7 +62,14 @@ pub fn generate(allocator: Allocator, io: Io, output_dir: []const u8) !usize {
             "/media"
         else
             try std.fmt.allocPrint(allocator, "/media{s}", .{page.route});
-        const body = try markdown.render(allocator, page.body, .{ .asset_base = asset_base });
+        const loc_chart_csv = if (try markdown.locChartDataAsset(page.body)) |asset|
+            try readPageAsset(allocator, io, page, asset, 256 * 1024)
+        else
+            null;
+        const body = try markdown.render(allocator, page.body, .{
+            .asset_base = asset_base,
+            .loc_chart_csv = loc_chart_csv,
+        });
         const document = try renderPage(allocator, page, body, posts.items, docs.items);
         try writeRoute(allocator, io, output_dir, page.route, document);
         try copyPageAssets(allocator, io, output_dir, page);
@@ -250,7 +257,15 @@ fn renderPage(
         },
     }
 
-    return renderShell(allocator, page.title, page.summary, page.route, content.items, hasMath(body));
+    return renderShell(
+        allocator,
+        page.title,
+        page.summary,
+        page.route,
+        content.items,
+        hasMath(body),
+        hasLocChart(body),
+    );
 }
 
 fn renderArticleHeader(out: *ByteList, allocator: Allocator, page: *const Page) !void {
@@ -344,7 +359,7 @@ fn renderArchive(allocator: Allocator, posts: []const *const Page) ![]u8 {
     try content.appendSlice(allocator, "<main class=\"article-shell\"><section class=\"article\"><header class=\"article-header\"><p class=\"eyebrow\">mcglynn.dev</p><h1>Writing archive</h1></header>");
     try renderPostList(&content, allocator, posts, posts.len);
     try content.appendSlice(allocator, "</section></main>");
-    return renderShell(allocator, "Writing archive", "All writing published on mcglynn.dev.", "/archive", content.items, false);
+    return renderShell(allocator, "Writing archive", "All writing published on mcglynn.dev.", "/archive", content.items, false, false);
 }
 
 fn renderNotFound(allocator: Allocator) ![]u8 {
@@ -352,7 +367,7 @@ fn renderNotFound(allocator: Allocator) ![]u8 {
         "<main class=\"not-found\"><p class=\"error-code\">404</p><h1>That page is not here.</h1>" ++
         "<p>The address may have changed, or the page may never have existed.</p>" ++
         "<p><a class=\"text-link\" href=\"/\">Return to mcglynn.dev</a></p></main>";
-    return renderShell(allocator, "Page not found", "The requested page was not found.", "/404", content, false);
+    return renderShell(allocator, "Page not found", "The requested page was not found.", "/404", content, false, false);
 }
 
 fn renderShell(
@@ -362,6 +377,7 @@ fn renderShell(
     route: []const u8,
     content: []const u8,
     include_math: bool,
+    include_loc_chart: bool,
 ) ![]u8 {
     var out: ByteList = .empty;
     errdefer out.deinit(allocator);
@@ -377,11 +393,17 @@ fn renderShell(
     if (include_math) {
         try out.appendSlice(allocator, "<link rel=\"stylesheet\" href=\"/vendor/katex/katex.min.css\">");
     }
+    if (include_loc_chart) {
+        try out.appendSlice(allocator, "<link rel=\"stylesheet\" href=\"/vendor/loc-chart/loc-chart.css\">");
+    }
     try out.appendSlice(allocator, "</head><body><a class=\"skip-link\" href=\"#main-content\">Skip to content</a><header class=\"site-header\"><div class=\"header-inner\"><a class=\"brand\" href=\"/\"><img src=\"/img/jeff-mcglynn.jpg\" alt=\"\" width=\"32\" height=\"32\"><span>mcglynn.dev</span></a><nav aria-label=\"Primary\"><a href=\"/\">Writing</a><a href=\"/docs\">Docs</a><a href=\"https://github.com/jwmcglynn\">GitHub</a></nav></div></header><div id=\"main-content\">");
     try out.appendSlice(allocator, content);
     try out.appendSlice(allocator, "</div><footer class=\"site-footer\"><div><span>&copy; 2026 Jeff McGlynn</span><span>Software, graphics, systems.</span></div></footer>");
     if (include_math) {
         try out.appendSlice(allocator, "<script defer src=\"/vendor/katex/katex.min.js\"></script><script defer src=\"/vendor/katex/auto-render.min.js\"></script><script defer src=\"/vendor/katex/math.js\"></script>");
+    }
+    if (include_loc_chart) {
+        try out.appendSlice(allocator, "<script type=\"module\" src=\"/vendor/loc-chart/loc-chart.js\"></script>");
     }
     try out.appendSlice(allocator, "</body></html>\n");
     return out.toOwnedSlice(allocator);
@@ -389,6 +411,10 @@ fn renderShell(
 
 fn hasMath(body: []const u8) bool {
     return std.mem.indexOf(u8, body, "\\(") != null or std.mem.indexOf(u8, body, "\\[") != null;
+}
+
+fn hasLocChart(body: []const u8) bool {
+    return std.mem.indexOf(u8, body, "<figure class=\"loc-chart\"") != null;
 }
 
 fn renderAtomFeed(allocator: Allocator, posts: []const *const Page) ![]u8 {
@@ -428,6 +454,18 @@ fn writeFile(allocator: Allocator, io: Io, output_dir: []const u8, relative_path
     const path = try std.fs.path.join(allocator, &.{ output_dir, relative_path });
     if (std.fs.path.dirname(path)) |parent| try Dir.cwd().createDirPath(io, parent);
     try Dir.cwd().writeFile(io, .{ .sub_path = path, .data = data });
+}
+
+fn readPageAsset(
+    allocator: Allocator,
+    io: Io,
+    page: *const Page,
+    asset: []const u8,
+    limit: usize,
+) ![]const u8 {
+    const source_parent = std.fs.path.dirname(page.source_path) orelse return error.InvalidPageAsset;
+    const source = try std.fs.path.join(allocator, &.{ source_parent, asset });
+    return Dir.cwd().readFileAlloc(io, source, allocator, .limited(limit));
 }
 
 fn copyStatic(allocator: Allocator, io: Io, output_dir: []const u8) !void {
@@ -518,6 +556,7 @@ test "shell includes copyright footer" {
         "/example",
         "<main>Body</main>",
         false,
+        false,
     );
     defer std.testing.allocator.free(html);
 
@@ -534,6 +573,7 @@ test "math shell uses self-hosted CSP-compatible assets" {
         "/docs/math",
         "<main><span class=\"math-inline\">\\(x\\)</span></main>",
         true,
+        false,
     );
     defer std.testing.allocator.free(html);
 
@@ -543,6 +583,23 @@ test "math shell uses self-hosted CSP-compatible assets" {
     try std.testing.expect(std.mem.indexOf(u8, html, "/vendor/katex/math.js") != null);
     try std.testing.expect(std.mem.indexOf(u8, html, "cdn.jsdelivr.net") == null);
     try std.testing.expect(std.mem.indexOf(u8, html, " onload=") == null);
+}
+
+test "loc chart shell assets are conditional" {
+    const html = try renderShell(
+        std.testing.allocator,
+        "Chart",
+        "A bounded chart.",
+        "/docs/chart",
+        "<main><figure class=\"loc-chart\"></figure></main>",
+        false,
+        true,
+    );
+    defer std.testing.allocator.free(html);
+
+    try std.testing.expect(std.mem.indexOf(u8, html, "/vendor/loc-chart/loc-chart.css") != null);
+    try std.testing.expect(std.mem.indexOf(u8, html, "/vendor/loc-chart/loc-chart.js") != null);
+    try std.testing.expect(std.mem.indexOf(u8, html, "/vendor/katex/") == null);
 }
 
 test "page assets reject hidden files and source files" {

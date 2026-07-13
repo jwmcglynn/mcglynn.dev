@@ -49,6 +49,9 @@ The main internal areas are:
 
 - [From SVG elements to render commands](/docs/donner/ecs-render-pipeline) follows one path from the public DOM facade through computed ECS state, an immutable render snapshot, and backend replay.
 - [Geode, a Slug-inspired SVG renderer](/docs/donner/geode-slug-renderer) separates Slug's prior art from Donner's WebGPU, SVG, and editor integration.
+- [How AI changed Donner's development curve](/docs/donner/ai-acceleration) pairs a reproducible public-history chart with the engineering practices behind the 2026 expansion.
+- [Donner's engineering innovation registry](/docs/donner/innovation-registry) records eight public techniques with origins, prior art, status, and limitations.
+- [What SVG 2 actually changed](/docs/svg2/what-changed) checks target features against the specification, browsers, and this pinned Donner revision.
 - [Donner, an SVG-native editor built on its own engine](/2026/07/09/donner-svg-editor-engine) is the dated project introduction.
 
 ## Primary sources
