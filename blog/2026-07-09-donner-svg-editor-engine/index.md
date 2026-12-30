@@ -1,16 +1,16 @@
 ---
-title: Donner, an SVG-native editor built on its own engine
+title: Donner SVG Engine & Editor
 route: /2026/07/09/donner-svg-editor-engine
 kind: post
 date: 2026-07-09
-summary: Why I am building Donner as both a native SVG editor and an embeddable browser-grade SVG2 engine in C++20.
+summary: Why I am building Donner as both an embeddable browser-grade SVG2 engine in C++20 and a native SVG editor built on it.
 ---
 
-[Donner](https://github.com/jwmcglynn/donner) is my long-running personal graphics project: a native SVG editor built on an embeddable SVG2 and CSS3 engine written from scratch in C++20.
+[Donner](https://github.com/jwmcglynn/donner) is my long-running personal graphics project: an embeddable SVG2 and CSS3 engine written from scratch in C++20, paired with a native SVG editor built on top of it.
 
-![Donner SVG Editor and Engine splash](donner_splash.svg)
+![Donner SVG Engine & Editor splash](donner_splash.svg)
 
-The editor and engine are the same project on purpose. The editor needs a document model that can be inspected and changed without flattening the file into pixels. The engine needs a demanding application that exercises parsing, styling, text, rendering, mutation, selection, and diagnostics together.
+The engine and editor are the same project on purpose. The engine needs a demanding application that exercises parsing, styling, text, rendering, mutation, selection, and diagnostics together. The editor needs a document model that can be inspected and changed without flattening the file into pixels.
 
 ## The document is the source format
 
@@ -72,9 +72,9 @@ An engine can look complete while avoiding the awkward workflows that expose its
 
 *A path authored on the canvas appears in the SVG source and Inspector without changing formats.*
 
-That pressure runs both ways. Engine conformance gives the editor a trustworthy document model. Editor interaction gives the engine realistic mutation and frame-to-frame workloads. The result should be useful both as a creative tool and as a library inside another C++ application.
+That pressure runs both ways. Engine conformance gives the editor a trustworthy document model. Editor interaction gives the engine realistic mutation and frame-to-frame workloads. The result should be useful both as a library inside another C++ application and as a creative tool.
 
-![The editor and engine form a feedback loop across commands, the SVG DOM, rendering, and interaction](editor-engine-feedback.svg)
+![The engine and editor form a feedback loop across commands, the SVG DOM, rendering, and interaction](editor-engine-feedback.svg)
 
 ## Try it
 
@@ -82,4 +82,4 @@ The project is under active development, but the current editor is available as 
 
 ![Donner can be used through the browser editor, embedded C++ API, or command-line renderer](donner-ways-in.svg)
 
-My goal is not merely to turn SVG files into PNGs. I want Donner to become a serious SVG-native authoring environment where the same structured asset can be edited, animated, inspected, optimized, and embedded without a lossy handoff between tools.
+My goal is not merely to turn SVG files into PNGs. I want Donner to become a serious SVG-native engine and authoring environment where the same structured asset can be embedded, inspected, animated, optimized, and edited without a lossy handoff between tools.

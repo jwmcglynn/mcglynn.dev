@@ -2,12 +2,12 @@
 title: Donner SVG
 route: /docs/donner
 kind: doc
-summary: A native SVG editor and embeddable C++20 SVG 2 and CSS engine with software and WebGPU renderers.
+summary: An embeddable C++20 SVG 2 and CSS engine and native SVG editor with software and WebGPU renderers.
 updated: 2026-07-12
 order: 25
 ---
 
-[Donner](https://github.com/jwmcglynn/donner) is a native SVG editor built on an embeddable C++20 SVG 2 and CSS engine. The editor and library use the same document model, style system, render-tree preparation, and backend interface.
+[Donner](https://github.com/jwmcglynn/donner) is an embeddable C++20 SVG 2 and CSS engine and native SVG editor. The engine and editor use the same document model, style system, render-tree preparation, and backend interface.
 
 This overview was checked against public Donner revision [`f60783846`](https://github.com/jwmcglynn/donner/tree/f60783846dfe0e205bd544879c869d8b8b0e1a67) on July 12, 2026. Donner is under active development, so the repository remains the authority for exact feature and build status.
 
@@ -52,7 +52,7 @@ The main internal areas are:
 - [How AI changed Donner's development curve](/docs/donner/ai-acceleration) pairs a reproducible public-history chart with the engineering practices behind the 2026 expansion.
 - [Donner's engineering innovation registry](/docs/donner/innovation-registry) records eight public techniques with origins, prior art, status, and limitations.
 - [What SVG 2 actually changed](/docs/svg2/what-changed) checks target features against the specification, browsers, and this pinned Donner revision.
-- [Donner, an SVG-native editor built on its own engine](/2026/07/09/donner-svg-editor-engine) is the dated project introduction.
+- [Donner SVG Engine & Editor](/2026/07/09/donner-svg-editor-engine) is the dated project introduction.
 
 ## Primary sources
 

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
-  <title id="title">Donner editor and engine feedback loop</title>
+  <title id="title">Donner engine and editor feedback loop</title>
   <desc id="desc">User interaction creates semantic commands that update the SVG DOM and source, drive an asynchronous renderer and compositor, and return pixels plus selection state to the editor.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
